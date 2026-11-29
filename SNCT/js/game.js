@@ -1383,27 +1383,33 @@ function drawQuit(){
 
 function drawFocusMinigame(){
   const f=focusMinigame;if(!f?.active)return;
-  const px=12,py=82,pw=180,ph=430,trackX=px+12,trackY=158,trackH=246,trackW=30,half=f.zoneHeight/2;
-  const aligned=Math.abs(f.focusY-f.targetY)<half-7;
+  const px=12,py=12,pw=Math.min(132,W*.22),panelBottom=H-28,ph=panelBottom-py;
+  const trackW=30,meterW=13,barGap=9,barGroupW=trackW+barGap+meterW;
+  const trackX=px+(pw-barGroupW)/2,trackY=py+76,trackBottom=panelBottom-108,trackH=trackBottom-trackY;
+  const physicsTop=158,physicsBottom=404,visualScale=trackH/(physicsBottom-physicsTop),half=f.zoneHeight/2;
+  const focusY=trackY+(f.focusY-physicsTop)*visualScale,targetY=trackY+(f.targetY-physicsTop)*visualScale;
+  const visualHalf=half*visualScale,visualZoneHeight=f.zoneHeight*visualScale;
+  const aligned=Math.abs(f.focusY-f.targetY)<half-7,meterX=trackX+trackW+barGap;
   X.save();roundedPanelPath(px,py,pw,ph,15);X.fillStyle='rgba(5,10,28,.54)';X.fill();X.strokeStyle='rgba(139,232,255,.7)';X.lineWidth=1.5;X.stroke();
   T('FOCO FINAL',px+pw/2,py+28,18,'#ffb15c','center','700 18px system-ui,sans-serif');
   T('ESTABILIZE A CAPTURA',px+pw/2,py+49,10,'#b8cee5','center','600 10px system-ui,sans-serif');
-  // A faixa verde ganha velocidade quando o botão fica pressionado e cai ao soltá-lo.
+  // A representação visual se adapta ao painel; a faixa e sua física continuam no mesmo intervalo de jogo.
   X.fillStyle='rgba(4,10,23,.86)';X.fillRect(trackX,trackY,trackW,trackH);X.strokeStyle='rgba(214,232,250,.82)';X.lineWidth=2;X.strokeRect(trackX,trackY,trackW,trackH);
-  const zoneY=cl(f.focusY-half,trackY,trackY+trackH-f.zoneHeight);
-  X.fillStyle=aligned?'rgba(116,255,165,.88)':'rgba(88,222,158,.76)';X.shadowColor='#6fffaa';X.shadowBlur=aligned?15:7;X.fillRect(trackX+3,zoneY,trackW-6,f.zoneHeight);X.shadowBlur=0;
-  X.strokeStyle='rgba(220,255,230,.9)';X.lineWidth=1.5;X.strokeRect(trackX+3,zoneY,trackW-6,f.zoneHeight);
-  const starGlow=X.createRadialGradient(trackX+trackW/2,f.targetY,1,trackX+trackW/2,f.targetY,25);starGlow.addColorStop(0,'#fff');starGlow.addColorStop(.28,'#ffe08a');starGlow.addColorStop(1,'rgba(255,176,92,0)');X.fillStyle=starGlow;X.beginPath();X.arc(trackX+trackW/2,f.targetY,25,0,Math.PI*2);X.fill();
-  X.fillStyle='#fff2bd';X.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:11,sx=trackX+trackW/2+Math.cos(a)*r,sy=f.targetY+Math.sin(a)*r;i?X.lineTo(sx,sy):X.moveTo(sx,sy)}X.closePath();X.fill();
-  const meterX=px+46,meterW=13;X.fillStyle='rgba(215,226,245,.14)';X.fillRect(meterX,trackY,meterW,trackH);X.fillStyle='#8be8ff';X.fillRect(meterX,trackY+trackH*(1-f.progress/100),meterW,trackH*f.progress/100);X.strokeStyle='#d5e2f7';X.lineWidth=1.5;X.strokeRect(meterX,trackY,meterW,trackH);
+  const zoneY=cl(focusY-visualHalf,trackY,trackY+trackH-visualZoneHeight);
+  X.fillStyle=aligned?'rgba(116,255,165,.88)':'rgba(88,222,158,.76)';X.shadowColor='#6fffaa';X.shadowBlur=aligned?15:7;X.fillRect(trackX+3,zoneY,trackW-6,visualZoneHeight);X.shadowBlur=0;
+  X.strokeStyle='rgba(220,255,230,.9)';X.lineWidth=1.5;X.strokeRect(trackX+3,zoneY,trackW-6,visualZoneHeight);
+  const starGlow=X.createRadialGradient(trackX+trackW/2,targetY,1,trackX+trackW/2,targetY,25);starGlow.addColorStop(0,'#fff');starGlow.addColorStop(.28,'#ffe08a');starGlow.addColorStop(1,'rgba(255,176,92,0)');X.fillStyle=starGlow;X.beginPath();X.arc(trackX+trackW/2,targetY,25,0,Math.PI*2);X.fill();
+  X.fillStyle='#fff2bd';X.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:11,sx=trackX+trackW/2+Math.cos(a)*r,sy=targetY+Math.sin(a)*r;i?X.lineTo(sx,sy):X.moveTo(sx,sy)}X.closePath();X.fill();
+  X.fillStyle='rgba(215,226,245,.14)';X.fillRect(meterX,trackY,meterW,trackH);X.fillStyle='#8be8ff';X.fillRect(meterX,trackY+trackH*(1-f.progress/100),meterW,trackH*f.progress/100);X.strokeStyle='#d5e2f7';X.lineWidth=1.5;X.strokeRect(meterX,trackY,meterW,trackH);
   T('CAPTURA',meterX+meterW/2,trackY-10,10,'#d5e2f7','center','600 10px system-ui,sans-serif');
-  T(Math.floor(f.progress)+'%',meterX+meterW/2,trackY+trackH+20,14,'#ffe08a','center','700 14px system-ui,sans-serif');
-  X.strokeStyle='rgba(139,232,255,.18)';X.lineWidth=1;X.beginPath();X.moveTo(px+18,py+356);X.lineTo(px+pw-18,py+356);X.stroke();
+  T(Math.floor(f.progress)+'%',meterX+meterW/2,trackBottom+20,14,'#ffe08a','center','700 14px system-ui,sans-serif');
+  const footerLine=panelBottom-74,footerHint=panelBottom-54;
+  X.strokeStyle='rgba(139,232,255,.18)';X.lineWidth=1;X.beginPath();X.moveTo(px+12,footerLine);X.lineTo(px+pw-12,footerLine);X.stroke();
   const controlHint=focusControlText();X.font='700 12px system-ui,sans-serif';
-  const controlFont=Math.min(12,12*(pw-24)/Math.max(1,X.measureText(controlHint).width));
-  T(controlHint,px+pw/2,py+376,controlFont,'#ffe08a','center',`700 ${controlFont}px system-ui,sans-serif`);
-  T('SOLTE: DESCER',px+pw/2,py+396,11,'#c7d5e9','center','600 11px system-ui,sans-serif');
-  T('TEMPO '+Math.max(0,Math.ceil(f.limit-f.time))+'s',px+pw/2,py+417,11,'#ffb79c','center','600 11px system-ui,sans-serif');
+  const controlFont=Math.min(12,12*(pw-20)/Math.max(1,X.measureText(controlHint).width));
+  T(controlHint,px+pw/2,footerHint,controlFont,'#ffe08a','center',`700 ${controlFont}px system-ui,sans-serif`);
+  T('SOLTE: DESCER',px+pw/2,footerHint+20,11,'#c7d5e9','center','600 11px system-ui,sans-serif');
+  T('TEMPO '+Math.max(0,Math.ceil(f.limit-f.time))+'s',px+pw/2,footerHint+41,11,'#ffb79c','center','600 11px system-ui,sans-serif');
   X.restore();
 }
 
