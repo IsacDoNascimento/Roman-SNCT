@@ -25,15 +25,47 @@ SPRITES.shot.addEventListener('load',()=>{
 const K={};
 let lastInputDevice='auto';
 let lastGamepadPlayer=0;
+const inputDevices=['auto','auto'];
+function noteInputDevice(device,player=0){
+  const slot=player===1?1:0;inputDevices[slot]=device;lastInputDevice=device;
+  if(device==='gamepad')lastGamepadPlayer=slot;
+  if(nP===1&&slot===0&&!getController(0)?.connected&&getController(1)?.connected)inputDevices[1]=device;
+  if(nP===1&&slot===1&&!getController(0)?.connected)inputDevices[0]=device;
+}
+function isTouchOnlyDevice(){
+  const touch=Number(navigator.maxTouchPoints||0)>0;
+  const coarse=window.matchMedia?.('(pointer: coarse)').matches||false;
+  const fine=window.matchMedia?.('(any-pointer: fine)').matches||false;
+  const mobileUA=navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  return touch&&(mobileUA||(coarse&&!fine));
+}
+function multiPlayerModesAvailable(){return !isTouchOnlyDevice()||(!!getController(0)&&!!getController(1))}
+function inputFallback(player){return player===0&&isTouchOnlyDevice()?'touch':'keyboard'}
 addEventListener('keydown',e=>{
-  if(!e.repeat){lastInputDevice='keyboard';unlockMusic()}
+  if(!e.repeat){const player=/^(Arrow|Numpad|Comma|Period|Slash)/.test(e.code)?1:0;noteInputDevice('keyboard',player);unlockMusic()}
   if(scene==='pause'&&e.code==='KeyH'&&!e.repeat){e.preventDefault();scene='cheats';menuCursor=0;return}
   if(!K[e.code])K[e.code]=2;
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
 });
 addEventListener('keyup',e=>K[e.code]=0);
-addEventListener('gamepadconnected',()=>{if(lastInputDevice==='auto')lastInputDevice='gamepad'});
-addEventListener('gamepaddisconnected',()=>{if(lastInputDevice==='gamepad'&&!isControllerConnected())lastInputDevice='keyboard'});
+addEventListener('gamepadconnected',e=>{
+  const player=e.gamepad?.index;if(Number.isInteger(player)&&player<2)noteInputDevice('gamepad',player);
+  if(controllerWarning&&multiPlayerModesAvailable())controllerWarning='';
+});
+addEventListener('gamepaddisconnected',e=>{
+  const player=e.gamepad?.index;if(!Number.isInteger(player)||player>=2)return;
+  if(inputDevices[player]==='gamepad')inputDevices[player]=inputFallback(player);
+  if(player===1&&nP===1&&!getController(0)&&inputDevices[0]==='gamepad')inputDevices[0]=inputFallback(0);
+  if(lastInputDevice==='gamepad')lastInputDevice=isControllerConnected()?'gamepad':inputDevices[0];
+  if(scene==='diff'&&nP>1&&!multiPlayerModesAvailable()){nP=1;scene='modes';menuCursor=0}
+  if(nP>1&&isTouchOnlyDevice()&&!multiPlayerModesAvailable()){
+    if(scene==='intro'||scene==='ready'){nP=1;scene='modes';menuCursor=0}
+    else if(scene==='play'||scene==='pause'){
+      controllerWarning='Conecte os dois controles para retomar. Você também pode voltar ao menu.';
+      if(scene==='play')pauseGame();
+    }
+  }
+});
 const KEYS=[
   {u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',f:'KeyJ',m:'KeyK',x:'KeyL'},
   {u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight',f:'Comma',m:'Period',x:'Slash'}
@@ -105,6 +137,7 @@ function snd(f,d=.08,ty='square',v=.04,s=0){
 let scene='splash',nP=1,P=[],B,bul=[],sh=[],pk=[],pt=[],asteroids=[],pwItems=[],flashR=0,flashW=0;
 let t=0,shake=0,hs=0,tip='',tipT=0,hits=0,clock=0,tm=0,eclipse=0,combo=false,hard=1;
 let isTouch = false;
+let controllerWarning='';
 let winnerText = '';
 let finalBossTimeStr = '';
 let previousScene='mainmenu',pauseCount=0,pauseCards=[],menuCursor=0,uiButtons=[],menuFocus='keyboard';
@@ -127,10 +160,15 @@ const REWARD_IMAGES={agRed:new Image(),pillars:new Image(),agColor:new Image()};
 REWARD_IMAGES.agRed.src='../assets/rewards/ag-carinae-red.png';
 REWARD_IMAGES.pillars.src='../assets/rewards/pillars-of-creation.png';
 REWARD_IMAGES.agColor.src='../assets/rewards/ag-carinae-color.png';
-const CODEX_IMAGES={nancy:new Image(),hubble:new Image(),roman:new Image()};
+const CODEX_IMAGES={nancy:new Image(),hubble:new Image(),roman:new Image(),coronagraph:new Image(),microlensing:new Image(),darkEnergy:new Image(),exoplanet:new Image(),starlight:new Image()};
 CODEX_IMAGES.nancy.src='../assets/codex/nancy-roman.jpg';
 CODEX_IMAGES.hubble.src='../assets/codex/hubble-telescope.jpeg';
 CODEX_IMAGES.roman.src='../assets/codex/roman-telescope.jpg';
+CODEX_IMAGES.coronagraph.src='../assets/codex/coronagraph.jpg';
+CODEX_IMAGES.microlensing.src='../assets/codex/microlensing.jpg';
+CODEX_IMAGES.darkEnergy.src='../assets/codex/dark-energy.jpg';
+CODEX_IMAGES.exoplanet.src='../assets/codex/exoplanet.jpg';
+CODEX_IMAGES.starlight.src='../assets/codex/starlight.jpg';
 const CODEX_ENTRIES=[
   {tab:'NANCY',title:'Nancy Grace Roman',subtitle:'PIONEIRA DA ASTRONOMIA ESPACIAL',paragraphs:['Nancy Grace Roman (1925–2018) foi uma astrônoma que defendeu a observação do universo acima da atmosfera.','Entrou na NASA em 1959 e, em 1960, tornou-se a primeira chefe de Astronomia da agência. Seu trabalho ajudou a viabilizar grandes observatórios espaciais como o Hubble.'],image:CODEX_IMAGES.nancy,credit:'Imagem local: ProjetoSnct/Nancy.jpg.'},
   {tab:'HUBBLE',title:'Telescópio Espacial Hubble',subtitle:'UM OBSERVATÓRIO ACIMA DA ATMOSFERA',paragraphs:['Lançado em 1990, o Hubble observa o universo sem a distorção da atmosfera terrestre.','Uma falha no espelho primário foi corrigida em 1993 com instrumentos ópticos corretivos, permitindo imagens nítidas que transformaram a astronomia.'],image:CODEX_IMAGES.hubble,credit:'Imagem local: ProjetoSnct/telescopioHubble.jpeg.'},
@@ -138,11 +176,11 @@ const CODEX_ENTRIES=[
   {tab:'AG VERMELHA',title:'AG Carinae · nebulosa avermelhada',subtitle:'UMA ESTRELA MASSIVA E SUA CASCA',paragraphs:[BOSSES[0].context],image:REWARD_IMAGES.agRed,credit:BOSSES[0].credit},
   {tab:'AG COLORIDA',title:'AG Carinae · composição colorida',subtitle:'LUZ EM DIFERENTES FILTROS',paragraphs:[BOSSES[1].context],image:REWARD_IMAGES.agColor,credit:BOSSES[1].credit},
   {tab:'PILARES',title:'Pilares da Criação · M16',subtitle:'ESTRELAS EM FORMAÇÃO',paragraphs:[BOSSES[2].context],image:REWARD_IMAGES.pillars,credit:BOSSES[2].credit},
-  {tab:'CORONÓGRAFO',title:'Coronógrafo',subtitle:'BLOQUEAR UMA ESTRELA PARA ENXERGAR AO REDOR',paragraphs:['Um coronógrafo usa máscaras e elementos ópticos para reduzir a luz intensa de uma estrela.','Com menos brilho direto, telescópios conseguem estudar objetos muito tênues próximos dela, como discos de poeira e alguns planetas.']},
-  {tab:'MICROLENTES',title:'Microlentes gravitacionais',subtitle:'A GRAVIDADE COMO LENTE',paragraphs:['A gravidade de uma estrela em primeiro plano pode curvar e ampliar por um breve período a luz de uma estrela distante.','Um planeta orbitando a estrela-lente pode produzir uma pequena variação adicional, revelando mundos que seriam difíceis de observar diretamente.']},
-  {tab:'ENERGIA',title:'Energia escura',subtitle:'A EXPANSÃO DO UNIVERSO',paragraphs:['Energia escura é o nome dado ao fenômeno ainda não explicado que está associado à expansão acelerada do universo.','Observatórios espaciais medem galáxias e supernovas ao longo do tempo para investigar como essa expansão mudou.']},
-  {tab:'EXOPLANETAS',title:'Exoplanetas',subtitle:'MUNDOS ALÉM DO SISTEMA SOLAR',paragraphs:['Exoplanetas são planetas que orbitam estrelas diferentes do Sol.','Levantamentos por microlentes e observações diretas ajudam a descobrir esses mundos e comparar seus sistemas com o nosso.']},
-  {tab:'LUZ ESTELAR',title:'A luz das estrelas',subtitle:'OBSERVAR É OLHAR PARA O PASSADO',paragraphs:['A luz leva tempo para atravessar o espaço. Por isso, a imagem de uma estrela distante mostra como ela era quando a luz iniciou a viagem.','Quanto mais distante o objeto, mais antiga é a luz que recebemos dele.']}
+  {tab:'CORONÓGRAFO',title:'Coronógrafo',subtitle:'BLOQUEAR UMA ESTRELA PARA ENXERGAR AO REDOR',paragraphs:['Um coronógrafo usa máscaras e elementos ópticos para reduzir a luz intensa de uma estrela.','Com menos brilho direto, telescópios conseguem estudar objetos muito tênues próximos dela, como discos de poeira e alguns planetas.'],image:CODEX_IMAGES.coronagraph,credit:'ESA / NASA / SOHO',source:'https://science.nasa.gov/image-detail/coronagraph-2/'},
+  {tab:'MICROLENTES',title:'Microlentes gravitacionais',subtitle:'A GRAVIDADE COMO LENTE',paragraphs:['A gravidade de uma estrela em primeiro plano pode curvar e ampliar por um breve período a luz de uma estrela distante.','Um planeta orbitando a estrela-lente pode produzir uma pequena variação adicional, revelando mundos que seriam difíceis de observar diretamente.'],image:CODEX_IMAGES.microlensing,credit:'NASA, STScI e Joyce Kang',source:'https://science.nasa.gov/asset/roman/microlensing-infographic/'},
+  {tab:'ENERGIA',title:'Energia escura',subtitle:'A EXPANSÃO DO UNIVERSO',paragraphs:['Energia escura é o nome dado ao fenômeno ainda não explicado que está associado à expansão acelerada do universo.','Observatórios espaciais medem galáxias e supernovas ao longo do tempo para investigar como essa expansão mudou.'],image:CODEX_IMAGES.darkEnergy,credit:'NASA',source:'https://science.nasa.gov/mission/roman-space-telescope/scientific-visualizations/'},
+  {tab:'EXOPLANETAS',title:'Exoplanetas',subtitle:'MUNDOS ALÉM DO SISTEMA SOLAR',paragraphs:['Exoplanetas são planetas que orbitam estrelas diferentes do Sol.','Levantamentos por microlentes e observações diretas ajudam a descobrir esses mundos e comparar seus sistemas com o nosso.'],image:CODEX_IMAGES.exoplanet,credit:'NASA, ESA e Gregory Bacon (STScI)',source:'https://science.nasa.gov/asset/webb/exoplanet-illustration/'},
+  {tab:'LUZ ESTELAR',title:'A luz das estrelas',subtitle:'OBSERVAR É OLHAR PARA O PASSADO',paragraphs:['A luz leva tempo para atravessar o espaço. Por isso, a imagem de uma estrela distante mostra como ela era quando a luz iniciou a viagem.','Quanto mais distante o objeto, mais antiga é a luz que recebemos dele.'],image:CODEX_IMAGES.starlight,credit:'NASA, ESA e Judy Schmidt',source:'https://science.nasa.gov/image-detail/a-home-for-old-stars/'}
 ];
 let codexPage=0;
 let currentBossIndex=0,focusMinigame=null,captureAssisted=false,rewardNotice=null;
@@ -155,17 +193,25 @@ let joyTouchId = null;
 const joyBase = {x: 130, y: H - 145, r: 72};
 const joyStick = {x: 130, y: H - 145};
 const touchBtns = {
-  fire: {x: W - 110, y: H - 125, r: 48, label: 'TIRO', k: 'KeyJ'},
-  mode: {x: W - 220, y: H - 175, r: 42, label: 'MODO', k: 'KeyK'},
-  spec: {x: W - 110, y: H - 235, r: 42, label: 'ESPECIAL', k: 'KeyL'}
+  fire: {label:'ATIRAR',k:'KeyJ',sprite:'fire'},
+  mode: {label:'TROCAR',k:'KeyK',sprite:'swap'},
+  spec: {label:'SUPER',k:'KeyL',sprite:'super'}
 };
-const touchState = {KeyW:0, KeyS:0, KeyA:0, KeyD:0, KeyJ:0, KeyK:0, KeyL:0, Enter:0};
+const touchState = {KeyW:0, KeyS:0, KeyA:0, KeyD:0, KeyJ:0, KeyK:0, KeyL:0, Enter:0, Escape:0};
+const MOBILE_SPRITES={};
+['joystick-base','joystick-pressed','stick-base','stick-pressed','fire','fire-pressed','swap','swap-pressed','super','super-pressed','confirm','confirm-pressed','pause','pause-pressed','back','back-pressed'].forEach(name=>{const image=new Image();image.src='../assets/sprites/mobile/'+name+'.png';MOBILE_SPRITES[name]=image});
+function drawMobilePromptIcon(name,x,y,size,alpha=.9){const image=MOBILE_SPRITES[name];if(image?.complete&&image.naturalWidth){X.save();X.globalAlpha=alpha;X.drawImage(image,x-size/2,y-size/2,size,size);X.restore()}}
+function touchControlLayout(){
+  const scale=cl(Math.min(W/960,H/540),.72,1);
+  return {joy:{x:W*.115,y:H*.805,r:62*scale},actions:{fire:{x:W*.90,y:H*.815,r:38*scale,...touchBtns.fire},mode:{x:W*.785,y:H*.875,r:33*scale,...touchBtns.mode},spec:{x:W*.855,y:H*.675,r:33*scale,...touchBtns.spec}},pause:{x:W-39*scale,y:H*.17,r:25*scale}};
+}
 
 function updateTouches(e){
-  isTouch = true; initAudio();
+  isTouch = true;initAudio();
   const rect = C.getBoundingClientRect();
   const scaleX = W / rect.width, scaleY = H / rect.height;
-  const currentKeys = {KeyW:false, KeyS:false, KeyA:false, KeyD:false, KeyJ:false, KeyK:false, KeyL:false, Enter:false};
+  const currentKeys = {KeyW:false, KeyS:false, KeyA:false, KeyD:false, KeyJ:false, KeyK:false, KeyL:false, Enter:false, Escape:false};
+  const layout=touchControlLayout();
   let joyActive = false;
 
   for(let i=0; i<e.touches.length; i++){
@@ -173,24 +219,22 @@ function updateTouches(e){
     const tx = (touch.clientX - rect.left) * scaleX;
     const ty = (touch.clientY - rect.top) * scaleY;
 
-    if(touch.identifier === joyTouchId || (joyTouchId === null && tx < W * 0.45)){
-      joyTouchId = touch.identifier; joyActive = true;
-      const dx = tx - joyBase.x, dy = ty - joyBase.y, dist = Math.hypot(dx, dy), maxR = joyBase.r;
-      if(dist > maxR){ joyStick.x = joyBase.x + (dx / dist) * maxR; joyStick.y = joyBase.y + (dy / dist) * maxR; }
-      else { joyStick.x = tx; joyStick.y = ty; }
+    if(touch.identifier === joyTouchId || (joyTouchId === null && tx < W * 0.45&&ty>H*.55)){
+      joyTouchId = touch.identifier;joyActive = true;
+      const dx = tx-layout.joy.x,dy = ty-layout.joy.y,dist = Math.hypot(dx,dy),maxR=layout.joy.r*.72;
+      if(dist>maxR){joyStick.x=layout.joy.x+(dx/dist)*maxR;joyStick.y=layout.joy.y+(dy/dist)*maxR;}
+      else{joyStick.x=tx;joyStick.y=ty;}
       if(dx < -14) currentKeys.KeyA = true;
       if(dx > 14) currentKeys.KeyD = true;
       if(dy < -14) currentKeys.KeyW = true;
       if(dy > 14) currentKeys.KeyS = true;
-    } else if(tx >= W * 0.45){
-      if(scene !== 'play') currentKeys.Enter = true;
-      for(const bKey in touchBtns){
-        const btn = touchBtns[bKey];
-        if(Math.hypot(tx - btn.x, ty - btn.y) <= btn.r + 20) currentKeys[btn.k] = true;
-      }
+    }else if(Math.hypot(tx-layout.pause.x,ty-layout.pause.y)<=layout.pause.r+12){currentKeys.Escape=true;
+    }else if(tx>=W*.45){
+      if(scene!=='play')currentKeys.Enter=true;
+      for(const bKey in layout.actions){const btn=layout.actions[bKey];if(Math.hypot(tx-btn.x,ty-btn.y)<=btn.r+12)currentKeys[btn.k]=true}
     }
   }
-  if(!joyActive){ joyTouchId = null; joyStick.x = joyBase.x; joyStick.y = joyBase.y; }
+  if(!joyActive){joyTouchId=null;joyStick.x=layout.joy.x;joyStick.y=layout.joy.y}
 
   for(const k in currentKeys){
     const pressed = currentKeys[k];
@@ -202,9 +246,12 @@ function updateTouches(e){
 ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
   addEventListener(evt, e => {
     e.preventDefault();
-    if(evt==='touchstart'||evt==='touchmove')lastInputDevice='touch';
+    if(evt==='touchstart')noteInputDevice('touch',0);
     if(scene==='play'&&rewardNotice){if(evt==='touchstart'&&e.touches.length)continueAfterReward();return}
-    if(scene==='play'&&focusMinigame?.active){if(evt==='touchstart')K.Space=2;if(e.touches.length===0)K.Space=0;return}
+    if(scene==='play'&&focusMinigame?.active){
+      if(evt==='touchstart'&&e.touches.length){const rect=C.getBoundingClientRect(),touch=e.touches[0],x=(touch.clientX-rect.left)*W/rect.width,y=(touch.clientY-rect.top)*H/rect.height,layout=touchControlLayout();if(Math.hypot(x-layout.pause.x,y-layout.pause.y)<=layout.pause.r+12)K.Escape=2;else K.Space=2}
+      if(e.touches.length===0){K.Space=0;K.Escape=0}return;
+    }
     if(evt==='touchstart'&&e.touches.length&&scene!=='play'&&scene!=='intro'&&scene!=='ready'){
       const touch=e.touches[0];handlePointer(touch.clientX,touch.clientY);return;
     }
@@ -240,7 +287,8 @@ function fmtTime(sec){
 }
 
 function start(n,h){
-  hard=h; nP=n; P=[];
+  if(n>1&&!multiPlayerModesAvailable()){nP=1;scene='modes';menuCursor=0;return}
+  hard=h; nP=n; P=[];controllerWarning='';
   currentBossIndex=0;focusMinigame=null;captureAssisted=false;rewardNotice=null;
   pauseCount=0;pauseCards=[];cheatSettings.god=false;cheatSettings.infiniteHealth=false;cheatSettings.damageMultiplier=1;
   const numPlayers = (n === 3) ? 2 : n; // Mode 3 = Versus
@@ -329,25 +377,26 @@ function continueAfterReward(){
   }
 }
 
-function drawMenuButton(id,label,x,y,w,h,selected=false,small=false){
+function drawMenuButton(id,label,x,y,w,h,selected=false,small=false,disabled=false){
   X.save();
   const radius=Math.min(14,h*.28);
   const pulse=.5+.5*Math.sin(t*3.2);
   X.beginPath();X.moveTo(x+radius,y);X.arcTo(x+w,y,x+w,y+h,radius);X.arcTo(x+w,y+h,x,y+h,radius);X.arcTo(x,y+h,x,y,radius);X.arcTo(x,y,x+w,y,radius);X.closePath();
-  X.fillStyle=selected?`rgba(51,112,151,${.38+.1*pulse})`:'rgba(10,16,37,.74)';
-  if(selected){X.shadowColor='#61d8ff';X.shadowBlur=8+5*pulse}
-  X.fill();X.shadowBlur=0;X.strokeStyle=selected?'#8ce8ff':'rgba(177,207,232,.48)';X.lineWidth=selected?2:1.5;X.stroke();
-  if(selected&&menuFocus==='keyboard'){
+  X.fillStyle=disabled?'rgba(10,16,37,.38)':selected?`rgba(51,112,151,${.38+.1*pulse})`:'rgba(10,16,37,.74)';
+  if(selected&&!disabled){X.shadowColor='#61d8ff';X.shadowBlur=8+5*pulse}
+  X.fill();X.shadowBlur=0;X.strokeStyle=disabled?'rgba(177,207,232,.20)':selected?'#8ce8ff':'rgba(177,207,232,.48)';X.lineWidth=selected&&!disabled?2:1.5;X.stroke();
+  if(selected&&!disabled&&menuFocus==='keyboard'){
     X.globalAlpha=.48+.16*pulse;X.strokeStyle='#fff2c7';X.lineWidth=1;X.setLineDash([4,4]);
     X.strokeRect(x+5,y+5,w-10,h-10);X.setLineDash([]);X.globalAlpha=1;
-  } else if(selected){
+  } else if(selected&&!disabled){
     X.globalAlpha=.24+.12*pulse;X.strokeStyle='#fff';X.lineWidth=1;X.beginPath();X.moveTo(x+radius,y+2);X.lineTo(x+w-radius,y+2);X.stroke();
     X.globalAlpha=.9;X.fillStyle='#8ce8ff';X.fillRect(x+5,y+radius,3,h-radius*2);X.globalAlpha=1;
   }
-  X.fillStyle=selected?'#fff3d3':'#d9e5f5';X.font=(small?'600 16px':'600 19px')+' system-ui,Segoe UI,sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(label,x+w/2,y+h/2);
-  if(selected){X.fillStyle='#ffb15c';X.beginPath();X.arc(x+18,y+h/2,3.5,0,Math.PI*2);X.fill()}
+  X.fillStyle=disabled?'rgba(217,229,245,.42)':selected?'#fff3d3':'#d9e5f5';X.font=(small?'600 16px':'600 19px')+' system-ui,Segoe UI,sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(label,x+w/2,y+h/2);
+  if(selected&&!disabled){X.fillStyle='#ffb15c';X.beginPath();X.arc(x+18,y+h/2,3.5,0,Math.PI*2);X.fill()}
+  if(!disabled&&inputDevices[0]==='touch'&&id.includes('back'))drawMobilePromptIcon('back',x+w-17,y+h/2,22,.9);
   X.restore();
-  uiButtons.push({id,x,y,w,h});
+  uiButtons.push({id,x,y,w,h,disabled});
 }
 
 function drawSlider(id,label,value,x,y,w){
@@ -368,6 +417,7 @@ function activateButton(id){
   if(id==='main:settings'){previousScene='mainmenu';scene='settings';menuCursor=0;return}
   if(id==='main:quit'){scene='quit';menuCursor=0;return}
   if(id==='mode:solo'){nP=1;scene='diff';menuCursor=0;return}
+  if((id==='mode:coop'||id==='mode:versus')&&!multiPlayerModesAvailable())return;
   if(id==='mode:coop'){nP=2;scene='diff';menuCursor=0;return}
   if(id==='mode:versus'){nP=3;scene='diff';menuCursor=0;return}
   if(id==='diff:normal'){start(nP,0);return}
@@ -375,7 +425,7 @@ function activateButton(id){
   if(id==='back:main'){scene='mainmenu';menuCursor=0;return}
   if(id==='back:modes'){scene='modes';menuCursor=0;return}
   if(id==='back:pause'){scene='pause';menuCursor=0;return}
-  if(id==='pause:resume'){scene='play';menuCursor=0;return}
+  if(id==='pause:resume'){if(controllerWarning&&!multiPlayerModesAvailable())return;controllerWarning='';scene='play';menuCursor=0;return}
   if(id==='pause:restart'){restartStage();return}
   if(id==='pause:settings'){previousScene='pause';scene='settings';menuCursor=0;return}
   if(id==='pause:main'){scene='mainmenu';menuCursor=0;return}
@@ -403,10 +453,10 @@ function moveMenuFocus(direction){
   const current=uiButtons[menuCursor];if(!current)return menuCursor;
   const cx=current.x+current.w/2,cy=current.y+current.h/2,horizontal=direction==='left'||direction==='right';
   const sign=(direction==='left'||direction==='up')?-1:1;
-  let candidates=uiButtons.map((b,i)=>({b,i,x:b.x+b.w/2,y:b.y+b.h/2})).filter(v=>v.i!==menuCursor&&((horizontal? v.x-cx:v.y-cy)*sign>1));
+  let candidates=uiButtons.map((b,i)=>({b,i,x:b.x+b.w/2,y:b.y+b.h/2})).filter(v=>!v.b.disabled&&v.i!==menuCursor&&((horizontal? v.x-cx:v.y-cy)*sign>1));
   if(!candidates.length){
     if(horizontal)return menuCursor;
-    const other=uiButtons.map((b,i)=>({b,i,x:b.x+b.w/2,y:b.y+b.h/2})).filter(v=>v.i!==menuCursor);
+    const other=uiButtons.map((b,i)=>({b,i,x:b.x+b.w/2,y:b.y+b.h/2})).filter(v=>!v.b.disabled&&v.i!==menuCursor);
     if(!other.length)return menuCursor;
     const edge=direction==='up'?Math.max(...other.map(v=>v.y)):Math.min(...other.map(v=>v.y));
     candidates=other.filter(v=>Math.abs(v.y-edge)<1);
@@ -423,18 +473,18 @@ function handlePointer(clientX,clientY){
   const rect=C.getBoundingClientRect(),x=(clientX-rect.left)*W/rect.width,y=(clientY-rect.top)*H/rect.height;
   menuFocus='pointer';
   if(scene==='splash'){scene='mainmenu';menuCursor=0;return}
-  for(let i=uiButtons.length-1;i>=0;i--){const b=uiButtons[i];if(x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)continue;
+  for(let i=uiButtons.length-1;i>=0;i--){const b=uiButtons[i];if(b.disabled||x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)continue;
     menuCursor=i;snd(680,.055,'triangle',.025,150);
     if(b.type==='slider')settings.volume=Math.round(cl((x-b.trackX)/b.trackW*100,0,100));else activateButton(b.id);
     return;
   }
 }
 C.addEventListener('click',e=>handlePointer(e.clientX,e.clientY));
-C.addEventListener('pointerdown',()=>{unlockMusic();if(scene==='play'&&focusMinigame?.active)K.Space=2});
+C.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')noteInputDevice('keyboard',0);unlockMusic();if(scene==='play'&&focusMinigame?.active)K.Space=2});
 addEventListener('pointerup',()=>{if(focusMinigame?.active)K.Space=0});
 C.addEventListener('mousemove',e=>{
   const rect=C.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
-  for(let i=uiButtons.length-1;i>=0;i--){const b=uiButtons[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){menuCursor=i;menuFocus='pointer';break}}
+  for(let i=uiButtons.length-1;i>=0;i--){const b=uiButtons[i];if(!b.disabled&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){menuCursor=i;menuFocus='pointer';break}}
 });
 
 function inp(p,k,held){
@@ -534,7 +584,7 @@ function step(dt){
   }
   if(['mainmenu','modes','diff','settings','pause','cheats','codex','quit'].includes(scene)){
     if(scene==='settings'&&settingsTab==='controller'&&remapPending&&K.Escape===2){remapPending=null;return}
-    if(scene==='pause'&&K.Escape===2){scene='play';return}
+    if(scene==='pause'&&K.Escape===2){if(controllerWarning&&!multiPlayerModesAvailable())return;controllerWarning='';scene='play';return}
     if(scene==='cheats'&&K.Escape===2){scene='pause';menuCursor=0;return}
     if(scene==='modes'&&K.Escape===2){activateButton('back:main');return}
     if(scene==='diff'&&K.Escape===2){activateButton('back:modes');return}
@@ -960,22 +1010,14 @@ function renderWorldObjects(){
 }
 
 function drawTouchOverlay(){
-  if(!isTouch)return;
-  X.save();
-  X.globalAlpha = 0.3; X.lineWidth = 4; X.strokeStyle = '#efe2c2'; X.fillStyle = 'rgba(239,226,194,0.08)';
-  X.beginPath(); X.arc(joyBase.x, joyBase.y, joyBase.r, 0, Math.PI * 2); X.fill(); X.stroke();
-
-  X.globalAlpha = 0.65; X.fillStyle = '#8be8ff'; X.strokeStyle = '#efe2c2'; X.lineWidth = 3;
-  X.beginPath(); X.arc(joyStick.x, joyStick.y, 28, 0, Math.PI * 2); X.fill(); X.stroke();
-
-  for(const bKey in touchBtns){
-    const btn = touchBtns[bKey]; const isPressed = touchState[btn.k];
-    X.globalAlpha = isPressed ? 0.75 : 0.38; X.fillStyle = isPressed ? '#ff9a47' : 'rgba(20,12,40,0.6)';
-    X.strokeStyle = '#efe2c2'; X.lineWidth = 3.5;
-    X.beginPath(); X.arc(btn.x, btn.y, btn.r, 0, Math.PI * 2); X.fill(); X.stroke();
-    X.globalAlpha = 0.95; T(btn.label, btn.x, btn.y + 5, Math.floor(btn.r * 0.32), '#efe2c2', 'center');
-  }
-  X.restore();
+  if(inputDevices[0]!=='touch')return;
+  const layout=touchControlLayout(),drawIcon=(name,x,y,size,alpha=.86)=>{const image=MOBILE_SPRITES[name];X.save();X.globalAlpha=alpha;if(image?.complete&&image.naturalWidth)X.drawImage(image,x-size/2,y-size/2,size,size);else{X.fillStyle='rgba(10,16,37,.75)';X.strokeStyle='#8be8ff';X.lineWidth=2;X.beginPath();X.arc(x,y,size*.4,0,Math.PI*2);X.fill();X.stroke()}X.restore()};
+  if(focusMinigame?.active){drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,48,.92);return}
+  const joyHeld=joyTouchId!==null;drawIcon(joyHeld?'joystick-pressed':'joystick-base',layout.joy.x,layout.joy.y,112,.74);
+  T('MOVER',layout.joy.x,layout.joy.y-62,9,'#d9e5f5','center','700 9px system-ui,sans-serif');
+  const stick=MOBILE_SPRITES[joyHeld?'stick-pressed':'stick-base'];if(stick?.complete&&stick.naturalWidth){X.save();X.globalAlpha=.96;X.drawImage(stick,joyStick.x-27,joyStick.y-23,54,46);X.restore()}
+  for(const bKey in layout.actions){const btn=layout.actions[bKey],pressed=!!touchState[btn.k];drawIcon(btn.sprite+(pressed?'-pressed':''),btn.x,btn.y,btn.r*1.9,pressed ? .9 : .82);T(btn.label,btn.x,btn.y+btn.r+12,9,'#d9e5f5','center','700 9px system-ui,sans-serif')}
+  drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,46,.9);
 }
 
 function draw(){
@@ -998,7 +1040,7 @@ function draw(){
   
   uiButtons=[];
   hud();
-  if((scene==='play'||scene==='intro')&&!focusMinigame?.active&&!rewardNotice) drawTouchOverlay();
+  if(scene==='play'&&inputDevices[0]==='touch'&&!rewardNotice)drawTouchOverlay();
 }
 
 function roundedPanelPath(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()}
@@ -1032,11 +1074,9 @@ function activeControllerPlayer(){return getController(lastGamepadPlayer)?.conne
 function useGamepadHints(){return isControllerConnected()&&(lastInputDevice==='gamepad'||lastInputDevice==='auto')}
 function controllerActionName(action){const player=activeControllerPlayer();return player<0?'':gamepadButtonName(gamepadBindings[player][action],getController(player))}
 function focusControlText(){
-  const count=connectedControllerCount();
-  if(lastInputDevice==='touch')return 'TOQUE E SEGURE: SUBIR';
-  if(!useGamepadHints()||!count)return 'SEGURE ESPAÇO: SUBIR';
   const labels=[];
-  for(let i=0;i<2;i++)if(getController(i)?.connected)labels.push(gamepadButtonName(gamepadBindings[i].fire,getController(i)));
+  if(P.length===1&&inputDevices[0]==='touch')return 'TOQUE E SEGURE: SUBIR';
+  P.forEach((p,i)=>{const assigned=nP===1&&i===0&&!getController(0)?.connected&&getController(1)?.connected?1:i,pad=getController(assigned),device=inputDevices[assigned];if(device==='touch')labels.push('TOQUE');else if(pad?.connected&&device==='gamepad')labels.push(gamepadButtonName(gamepadBindings[assigned].fire,pad));else labels.push(i===0?'ESPAÇO':'NUMPAD 0')});
   return `SEGURE ${labels.join(' / ')}: SUBIR`;
 }
 function continueControlText(){if(lastInputDevice==='touch')return 'TOQUE PARA SEGUIR';return useGamepadHints()?`${controllerActionName('confirm')} PARA SEGUIR`:'ENTER PARA SEGUIR'}
@@ -1047,6 +1087,7 @@ function drawSplash(){
   drawStarEmblem(W*.78,H*.34,55);
   const alpha=.58+.42*(.5+.5*Math.sin(t*1.15));
   X.globalAlpha=alpha;T(lastInputDevice==='touch'?'TOQUE PARA JOGAR':useGamepadHints()?'APERTE UM BOTÃO PARA JOGAR':'APERTE UMA TECLA PARA JOGAR',W/2,H*.73,22,'#8be8ff','center');X.globalAlpha=1;
+  if(inputDevices[0]==='touch')drawMobilePromptIcon(K.Enter>0?'confirm-pressed':'confirm',W*.76,H*.73-3,30);
 }
 
 function drawMainMenu(){
@@ -1069,7 +1110,9 @@ function drawModes(){
   panel();T('ESCOLHA O MODO',W/2,H*.22,36,'#ffb15c','center');
   const buttons=[['mode:solo','SOLO · 1 JOGADOR'],['mode:coop','CO-OP · 2 JOGADORES'],['mode:versus','VERSUS · 2 JOGADORES']];
   const bw=W*.5,bh=54,bx=(W-bw)/2,by=H*.31,gap=H*.12;
-  buttons.forEach((b,i)=>drawMenuButton(b[0],b[1],bx,by+i*gap,bw,bh,i===menuCursor));
+  const multiAvailable=multiPlayerModesAvailable();if(!multiAvailable&&menuCursor>0)menuCursor=0;
+  buttons.forEach((b,i)=>drawMenuButton(b[0],b[1],bx,by+i*gap,bw,bh,i===menuCursor,false,i>0&&!multiAvailable));
+  if(!multiAvailable)T('CO-OP E VERSUS PRECISAM DE DOIS CONTROLES FÍSICOS NESTE APARELHO.',W/2,H*.72,11,'#ffcf86','center','600 11px system-ui,sans-serif');
   drawMenuButton('back:main','VOLTAR',W*.39,H*.80,W*.22,42,menuCursor===3,true);
 }
 
@@ -1159,8 +1202,8 @@ function drawControlRemapButton(id,label,binding,pad,x,y,w,h,selected,waiting){
 function introMovementText(player){
   const assigned=nP===1&&player===0&&!getController(0)?.connected&&getController(1)?.connected?1:player;
   const pad=getController(assigned);
-  if(pad?.connected&&useGamepadHints())return '↑ ↓ ← → / ANALÓGICO';
-  if(lastInputDevice==='touch')return player===0?'↑ ↓ ← → / WASD / TOQUE':'↑ ↓ ← → / TOQUE';
+  if(pad?.connected&&inputDevices[assigned]==='gamepad')return '↑ ↓ ← → / ANALÓGICO';
+  if(inputDevices[assigned]==='touch')return '↑ ↓ ← → / TOQUE';
   return player===0?'↑ ↓ ← → / WASD':'↑ ↓ ← →';
 }
 function drawPhaseIntro(){
@@ -1194,7 +1237,7 @@ function drawPhaseIntro(){
   const guidePlayer=nP>1&&!getController(0)?.connected&&getController(1)?.connected?1:playerOne;
   const pad=getController(guidePlayer);
   const cardX=W*.73,cardY=H*.69,cardW=W*.18,cardH=H*.17;
-  drawControllerIllustration(cardX,cardY,cardW,cardH,useGamepadHints()?pad:null,false);
+  drawControllerIllustration(cardX,cardY,cardW,cardH,inputDevices[guidePlayer]==='gamepad'?pad:null,false);
 
   const guideX=W*.09,guideW=W*.24,guideY=H*.59;
   T(nP===1?'COMANDOS DO PILOTO':'COMANDOS DOS JOGADORES',guideX,guideY,10,'#8be8ff','left','700 10px system-ui,sans-serif');
@@ -1212,6 +1255,7 @@ function drawPhaseIntro(){
     WR('Pontos: Dano +100 | Asteroide +200 | K.O. Bonus +2000 | Combo (1.5x, 2x, 3x)',guideX,y,guideW,11,9,'#ffd34d');
   }
   T(useGamepadHints()?controllerActionName('confirm')+' / '+controllerActionName('pause')+' PARA COMEÇAR':lastInputDevice==='touch'?'TOQUE PARA COMEÇAR':'ENTER PARA COMEÇAR',W/2,H-72,20,'#ffe08a','center','700 20px system-ui,sans-serif');
+  if(inputDevices[0]==='touch')drawMobilePromptIcon(K.Enter>0?'confirm-pressed':'confirm',W*.76,H-76,30);
 }
 
 function drawCodex(){
@@ -1226,11 +1270,11 @@ function drawCodex(){
     drawMenuButton('codex:tab:'+i,item.tab,x,y,tabW,tabH,menuCursor===index,true);
     if(i===codexPage){X.fillStyle='#ffb15c';X.fillRect(x+tabW*.12,y+tabH-3,tabW*.76,2)}
   });
-  const hasImage=!!entry.image,imageX=W*.095,imageY=H*.37,imageW=W*.30,imageH=H*.42;
+  const imageFailed=!!entry.image&&entry.image.complete&&!entry.image.naturalWidth,hasImage=!!entry.image&&!imageFailed,imageX=W*.095,imageY=H*.37,imageW=W*.30,imageH=H*.42;
   const textX=hasImage?W*.43:W*.12,textW=hasImage?W*.45:W*.76;
   if(hasImage){
     X.save();roundedPanelPath(imageX,imageY,imageW,imageH,12);X.fillStyle='rgba(4,8,22,.82)';X.fill();X.strokeStyle='rgba(139,232,255,.48)';X.lineWidth=1.5;X.stroke();
-    if(!drawImageContained(entry.image,imageX+8,imageY+8,imageW-16,imageH-16)){T('CARREGANDO IMAGEM',imageX+imageW/2,imageY+imageH/2,12,'#a9b6d2','center','600 12px system-ui,sans-serif')}
+    if(!drawImageContained(entry.image,imageX+8,imageY+8,imageW-16,imageH-16)&&!entry.image.complete)T('CARREGANDO IMAGEM',imageX+imageW/2,imageY+imageH/2,12,'#a9b6d2','center','600 12px system-ui,sans-serif');
     X.restore();
   }
   T(entry.title,textX,H*.405,22,'#ffe08a','left','700 22px system-ui,sans-serif');
@@ -1238,6 +1282,7 @@ function drawCodex(){
   let textY=H*.49;const bodySize=cl(W*.017,14,16),lineHeight=bodySize*1.42;
   entry.paragraphs.forEach(paragraph=>{textY=WR(paragraph,textX,textY,textW,lineHeight,bodySize,'#d5e2f7')+7});
   if(entry.credit)T(entry.credit,textX,H*.79,10,'#a9b6d2','left','600 10px system-ui,sans-serif');
+  if(entry.source){const host=new URL(entry.source).hostname.replace(/^www\./,'');T('FONTE: '+host,textX,H*.815,9,'#8be8ff','left','600 9px system-ui,sans-serif')}
   const dotY=H*.855,spacing=23,dotStart=W/2-(CODEX_ENTRIES.length-1)*spacing/2;
   CODEX_ENTRIES.forEach((item,i)=>{
     const x=dotStart+i*spacing,index=uiButtons.length,active=i===codexPage,focused=menuCursor===index;
@@ -1297,12 +1342,12 @@ function drawPause(){
   X.fillStyle='rgba(8,6,22,.46)';X.fillRect(0,0,W,H);
   panel(W*.055,H*.13,W*.89,H*.80,'rgba(7,12,31,.54)');
   T('ROMAN: GUARDIÃ DAS ESTRELAS',W/2,H*.18,25,'#ffb15c','center','700 25px system-ui,sans-serif');
-  T('PAUSADO',W/2,H*.235,18,'#cbd7ed','center','600 18px system-ui,sans-serif');
+  T(controllerWarning?'CONTROLES DESCONECTADOS':'PAUSADO',W/2,H*.235,controllerWarning?14:18,controllerWarning?'#ffcf86':'#cbd7ed','center','600 '+(controllerWarning?14:18)+'px system-ui,sans-serif');
   X.strokeStyle='rgba(139,232,255,.22)';X.lineWidth=1;X.beginPath();X.moveTo(W*.12,H*.265);X.lineTo(W*.88,H*.265);X.stroke();
 
   const buttons=[['pause:resume','RETOMAR'],['pause:restart','REINICIAR FASE'],['pause:settings','CONFIGURAÇÕES'],['pause:main','MENU PRINCIPAL']];
   const bw=W*.34,bh=44,bx=[W*.13,W*.53],by=[H*.29,H*.395];
-  buttons.forEach((b,i)=>drawMenuButton(b[0],b[1],bx[i%2],by[Math.floor(i/2)],bw,bh,i===menuCursor,true));
+  buttons.forEach((b,i)=>drawMenuButton(b[0],b[1],bx[i%2],by[Math.floor(i/2)],bw,bh,i===menuCursor,true,i===0&&!!controllerWarning));
 
   X.strokeStyle='rgba(139,232,255,.24)';X.lineWidth=1;X.beginPath();X.moveTo(W*.12,H*.50);X.lineTo(W*.88,H*.50);X.stroke();
   X.strokeStyle='rgba(139,232,255,.15)';X.beginPath();X.moveTo(W*.64,H*.545);X.lineTo(W*.64,H*.84);X.stroke();
@@ -1318,7 +1363,7 @@ function drawPause(){
   drawControlFrame(W*.685,H*.765,W*.21,H*.12,false);
   T(deviceLabel,W*.79,H*.825,9,'#cfeeff','center','700 9px system-ui,sans-serif');
 
-  T(useGamepadHints()?('DIRECIONAL / ANALÓGICO: NAVEGAR · '+controllerActionName('confirm')+': SELECIONAR · '+controllerActionName('pause')+': RETOMAR'):lastInputDevice==='touch'?'TOQUE NAS OPÇÕES PARA SELECIONAR':'WASD / SETAS NAVEGAR · ENTER SELECIONAR · ESC RETOMAR',W/2,H*.91,10,'#a9b6d2','center','600 10px system-ui,sans-serif');
+  T(controllerWarning?'Reconecte os dois controles ou use Menu Principal para sair.':useGamepadHints()?('DIRECIONAL / ANALÓGICO: NAVEGAR · '+controllerActionName('confirm')+': SELECIONAR · '+controllerActionName('pause')+': RETOMAR'):lastInputDevice==='touch'?'TOQUE NAS OPÇÕES PARA SELECIONAR':'WASD / SETAS NAVEGAR · ENTER SELECIONAR · ESC RETOMAR',W/2,H*.91,10,controllerWarning?'#ffcf86':'#a9b6d2','center','600 10px system-ui,sans-serif');
 }
 function drawCheats(){
   X.fillStyle='rgba(8,6,22,.84)';X.fillRect(0,0,W,H);panel();
@@ -1412,7 +1457,7 @@ function drawPlayerHudCard(p,i,focusLayout=false){
   T(p.mode?'ROMAN':'HUBBLE',x+105,y+39,10,'#efe2c2','left','700 10px system-ui,sans-serif');
   if(p.boost>0)T('SPEED',x+177,y+39,8,'#8be8ff','left','700 8px system-ui,sans-serif');
   if(p.shield>0)T('SHIELD',x+232,y+39,8,'#ffd34d','left','700 8px system-ui,sans-serif');
-  const inputBadge=assignedPad?.connected?'CONTROLE':lastInputDevice==='touch'?'TOQUE':'TECLADO';
+  const inputBadge=assignedPad?.connected&&inputDevices[assignedPad.index]==='gamepad'?'CONTROLE':inputDevices[i]==='touch'?'TOQUE':'TECLADO';
   T(inputBadge,x+278,y+39,7,'#a9b6d2','left','700 7px system-ui,sans-serif');
   X.restore();
 }
@@ -1472,8 +1517,9 @@ function connectedControllerCount(){return getControllerPads().filter(gp=>gp?.co
 function playerControlGuide(player){
   const assignedPlayer=nP===1&&player===0&&!getController(0)?.connected&&getController(1)?.connected?1:player;
   const pad=getController(assignedPlayer);
-  if(pad?.connected&&useGamepadHints())return {move:'ANALÓGICO ESQUERDO / DIRECIONAL',fire:gamepadButtonName(gamepadBindings[assignedPlayer].fire,pad),mode:gamepadButtonName(gamepadBindings[assignedPlayer].mode,pad),super:gamepadButtonName(gamepadBindings[assignedPlayer].super,pad)};
-  if(lastInputDevice==='touch')return {move:'TOQUE / ANALÓGICO NA TELA',fire:'BOTÃO TIRO',mode:'BOTÃO MODO',super:'BOTÃO ESPECIAL'};
+  const device=inputDevices[assignedPlayer];
+  if(pad?.connected&&device==='gamepad')return {move:'ANALÓGICO ESQUERDO / DIRECIONAL',fire:gamepadButtonName(gamepadBindings[assignedPlayer].fire,pad),mode:gamepadButtonName(gamepadBindings[assignedPlayer].mode,pad),super:gamepadButtonName(gamepadBindings[assignedPlayer].super,pad)};
+  if(device==='touch')return {move:'TOQUE / ANALÓGICO NA TELA',fire:'BOTÃO ATIRAR',mode:'BOTÃO TROCAR',super:'BOTÃO SUPER'};
   return {move:player===0?'WASD / SETAS / TOQUE':'SETAS',fire:player===0?'J / ESPAÇO':'VÍRGULA / NUMPAD 0',mode:player===0?'K':'PONTO / NUMPAD .',super:player===0?'L':'ENTER'};
 }
 function controllerFamily(gp){
@@ -1502,7 +1548,7 @@ function pollGP(){
     const k=KEYS[i],b=gp.buttons,B=x=>b[x]&&b[x].pressed,ax=gp.axes,A=(x,d)=>ax[x]!==undefined&&(d<0?ax[x]<-0.4:ax[x]>0.4);
     let pressedButton=-1;
     for(let j=0;j<b.length;j++){const key='raw'+j,pressed=!!b[j]?.pressed;if(pressed&&!gpPrev[i][key])pressedButton=j;gpPrev[i][key]=pressed}
-    if(pressedButton>=0||ax.some(value=>Math.abs(value)>.35)){lastInputDevice='gamepad';lastGamepadPlayer=i;unlockMusic()}
+    if(pressedButton>=0||ax.some(value=>Math.abs(value)>.35)){noteInputDevice('gamepad',i);unlockMusic()}
     if(remapGuard[i]!==null){if(B(remapGuard[i]))continue;remapGuard[i]=null}
     let remappingThisPad=scene==='settings'&&settingsTab==='controller'&&remapPending?.player===i;
     if(remappingThisPad&&pressedButton>=0){gamepadBindings[i][remapPending.action]=pressedButton;saveGamepadBindings();remapGuard[i]=pressedButton;remapPending=null}
