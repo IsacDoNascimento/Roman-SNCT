@@ -250,3 +250,19 @@ Na revisão dos controles, o super do P2 tinha aliases de teclado que continuava
 No Foco Final, o pequeno cartão de cada jogador agora identifica o método de entrada associado àquele jogador, em vez de usar o último método global, evitando que a indicação de P1 e P2 se misture. Os rótulos dos botões dos menus reduzem a fonte quando necessário para caber no botão selecionado e no espaço reservado aos indicadores. O canvas respeita margens de segurança de aparelhos móveis/notch e permanece limitado à área útil sem deformar a proporção 16:9.
 
 Verificação: não há script de testes, `package.json` ou Makefile no repositório. A revisão executou a checagem de sintaxe do JavaScript com `node --check`, conferiu referências de assets e caminhos de inicialização, e validou as entradas por borda do P2.
+
+
+### 28. Publicação integrada Space Theory + ROMAN
+
+O novo index.html da raiz reúne o site Space Theory, o quiz e o jogo ROMAN em uma única página estática. O conteúdo, o CSS e os scripts dessas três partes estão incorporados no HTML; não é necessário publicar os documentos, folhas de estilo ou scripts de origem para a página funcionar. Os arquivos de origem continuam em SpaceTheory/ e SNCT/jogo/ para manutenção.
+
+As imagens do site permanecem em SpaceTheory/. Os sprites, imagens do Codex, recompensas e faixas de áudio continuam em SNCT/assets/, com caminhos relativos ajustados para a localização do HTML raiz. Esses arquivos binários devem ser mantidos junto ao index.html na publicação.
+
+Use o botão **Jogar agora** para abrir o jogo e **Voltar ao Space Theory** para retornar. A partida não é iniciada ao abrir a página; ao ocultar o jogo, o loop e as músicas são pausados, e a mesma cena é retomada ao reabrir. O quiz funciona dentro desta página e pode retornar ao trecho do site de onde foi aberto. Os estilos do jogo são limitados ao seu contêiner para não bloquear a rolagem e os menus do site.
+
+Para testar, abra o index.html da raiz em um navegador moderno ou sirva a pasta com um servidor estático local. No Netlify, publique a raiz do repositório (Roman-SNCT) como diretório de publicação e deixe o comando de build vazio. Não configure uma pasta dist. As fontes Google e o Bootstrap usam CDN; a tipografia tem alternativas locais do sistema e a página inclui estilos/navegação de contingência para quando o Bootstrap não carregar.
+
+
+### 29. Botão de retorno integrado à área do jogo
+
+Removi a faixa superior externa e as margens/borda que emolduravam o canvas. O jogo agora ocupa a área útil inteira da janela, mantendo a proporção 16:9 e o fundo espacial nas laterais quando a tela não tiver essa proporção. O botão “Voltar ao site” foi movido para dentro da área do jogo, no canto superior direito, com margem segura para telas móveis e foco visível por teclado. Ele continua retornando ao Space Theory sem reiniciar a partida.
