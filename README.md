@@ -275,3 +275,17 @@ O botão de retorno agora deixa os eventos touch passarem até o clique delegado
 O analógico e os botões de ação foram reposicionados para cima, ampliados e dimensionados pela escala CSS real do canvas, incluindo mudanças de orientação. O rótulo do super fica acima do ícone para separar os comandos. Desenho, centro do stick e hitboxes usam a mesma geometria. O espaço inferior direito permanece livre para a marca d’água do Netlify. Os comandos e as mecânicas permanecem iguais.
 
 Para conferir, abra o index.html da raiz em uma tela touch ou emulação mobile, teste retrato e paisagem, toque nos botões e use **Voltar ao site** durante o jogo. A validação executada inclui sintaxe dos scripts inline e presença dos recursos mobile em SNCT/assets/sprites/mobile/.
+
+### 31. Versão mobile 4.93
+
+O jogo agora oferece um botão de tela cheia em dispositivos touch e janelas estreitas. A ação só ocorre após toque ou clique, usa a API de tela cheia disponível no navegador e informa quando ela não é suportada ou foi bloqueada; em aparelhos que não permitem tela cheia, a interface sugere adicionar o site à tela inicial. O layout usa a altura dinâmica da janela e margens seguras, sem forçar orientação.
+
+Em Configurações → Geral, “Opacidade do HUD mobile” controla a transparência do analógico, dos botões e de seus rótulos. O valor inicial é 50%, fica entre 0% e 100% e é salvo no armazenamento local junto das outras configurações. A arte dos controles foi reduzida cerca de 8% sem mudar centros nem hitboxes, mantendo áreas de toque generosas.
+
+No site, os dois acessos “Jogar” abrem uma escolha entre “Jogar ROMAN” e “Fazer o quiz”. Ambas as opções permanecem na página integrada; ao voltar, o site restaura o ponto de rolagem salvo. O botão de retorno do jogo continua sem recarregar a página e pausa o loop e o áudio enquanto o jogo está oculto.
+
+O Foco Final agora associa o toque ao identificador do dedo que iniciou a subida e limpa o estado em touchend, touchcancel, perda de foco, pausa, ocultação do jogo, tela cheia ou mudança de orientação. Isso evita que o comando de subir fique preso; os parâmetros de gravidade, aceleração, progresso e tempo não mudaram.
+
+O acesso secreto aos cheats em celular é feito com cinco toques distintos sobre o título “PAUSADO” em até 4,2 segundos, enquanto o jogo está pausado. O comando só aparece nesta documentação; não há dica, texto ou indicador novo na interface. A tecla H do computador permanece como estava.
+
+Para conferir, publique a raiz do projeto no Netlify como antes e abra o site num navegador móvel: toque em “Jogar” para escolher jogo ou quiz; no ROMAN, experimente “Tela cheia”; em Configurações → Geral, altere a opacidade e recarregue para confirmar que o valor foi salvo; pause para conferir o comando secreto; no Foco Final, segure e solte o toque de subir, cancele-o e gire a tela para confirmar que a faixa sempre volta a descer ao soltar.

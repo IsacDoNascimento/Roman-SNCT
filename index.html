@@ -1354,6 +1354,28 @@ html{scroll-behavior:smooth}
 body{margin:0}
 .site-game-link{display:inline-flex;align-items:center;gap:.5rem;margin-left:auto;margin-right:1rem;padding:.58rem 1rem;border:1px solid rgba(170,145,255,.65);border-radius:999px;color:#f6f4ff;text-decoration:none;font:700 .88rem/1 Manrope,system-ui,sans-serif;white-space:nowrap;background:rgba(91,67,154,.35)}
 .site-game-link:hover,.site-game-link:focus-visible{color:#fff;background:#6f57b7;outline:2px solid #aa91ff;outline-offset:2px}
+#play-choice-dialog{width:min(92vw,31rem);max-width:calc(100vw - 2rem);padding:0;border:1px solid rgba(111,201,237,.76);border-radius:1.25rem;background:linear-gradient(145deg,#10152d,#21183d);color:#f4edda;box-shadow:0 22px 70px rgba(4,7,22,.55)}
+#play-choice-dialog::backdrop{background:rgba(7,8,25,.76);backdrop-filter:blur(5px)}
+#play-choice-dialog .play-choice-panel{position:relative;padding:2rem clamp(1.25rem,5vw,2.25rem);text-align:center}
+#play-choice-dialog .play-choice-kicker{margin:0 0 .55rem;color:#8be8ff;font:700 .76rem/1.2 Manrope,system-ui,sans-serif;letter-spacing:.12em}
+#play-choice-dialog h2{margin:.25rem 0 .65rem;color:#ffb15c;font:800 clamp(1.35rem,5vw,1.8rem)/1.15 Manrope,system-ui,sans-serif}
+#play-choice-dialog .play-choice-copy{margin:0 auto 1.4rem;max-width:28rem;color:#d5dced;font:500 1rem/1.55 Manrope,system-ui,sans-serif}
+#play-choice-dialog .play-choice-actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+#play-choice-dialog button{min-height:48px;border:1px solid rgba(139,232,255,.58);border-radius:.8rem;background:rgba(20,39,67,.88);color:#f7f4ea;padding:.7rem .9rem;font:700 .95rem/1.2 Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#play-choice-dialog button:hover,#play-choice-dialog button:focus-visible{outline:2px solid #8be8ff;outline-offset:2px;background:rgba(48,94,127,.95)}
+#play-choice-dialog [data-close-play-choice]{position:absolute;top:.6rem;right:.65rem;min-width:44px;min-height:44px;padding:.2rem;border-color:transparent;background:transparent;font-size:1.5rem}
+@media(max-width:520px){#play-choice-dialog .play-choice-panel{padding:2.5rem 1rem 1.25rem}#play-choice-dialog .play-choice-actions{grid-template-columns:1fr}}
+#game-view .roman-fullscreen{position:absolute;z-index:30;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 184px);width:48px;min-width:48px;height:48px;display:none;align-items:center;justify-content:center;border:1px solid rgba(111,201,237,.78);border-radius:999px;background:rgba(8,9,28,.9);color:#f6f4ff;font:700 1.35rem/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 0 12px rgba(81,203,240,.2);backdrop-filter:blur(5px)}
+#game-view .roman-fullscreen:hover,#game-view .roman-fullscreen:focus-visible{outline:2px solid #6fc9ed;outline-offset:2px;background:rgba(31,53,83,.96)}
+@media(pointer:coarse),(any-pointer:coarse),(max-width:768px){#game-view .roman-fullscreen{display:inline-flex}}
+@media(max-width:520px){#game-view .roman-fullscreen{right:calc(env(safe-area-inset-right,0px) + 166px);top:calc(env(safe-area-inset-top,0px) + 6px);width:48px;height:48px}}
+#game-view .roman-mobile-status{position:absolute;z-index:31;top:calc(env(safe-area-inset-top,0px) + 62px);right:calc(env(safe-area-inset-right,0px) + 8px);max-width:min(82vw,22rem);border:1px solid rgba(139,232,255,.5);border-radius:.7rem;background:rgba(8,9,28,.94);color:#e8f2ff;padding:.55rem .75rem;font:600 .78rem/1.35 Manrope,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none}
+#game-view .roman-mobile-status[hidden]{display:none}
+#game-view:fullscreen{width:100vw;height:100dvh;overflow:hidden;background:#1b1440}
+#game-view:fullscreen .roman-game-shell{width:100vw;height:100dvh}
+#game-view:fullscreen .roman-stage{width:100%;height:100%}
+#game-view:-webkit-full-screen{width:100vw;height:100vh;overflow:hidden;background:#1b1440}
+#game-view:-webkit-full-screen .roman-game-shell{width:100vw;height:100vh}
 .roman-game-active{overflow:hidden!important;padding:0!important;background:#0d0b1a!important}
 .no-bootstrap .container{width:min(calc(100% - 2rem),1140px);margin-inline:auto}
 .no-bootstrap .row{display:flex;flex-wrap:wrap;gap:1rem}
@@ -1385,7 +1407,7 @@ body{margin:0}
             >THEORY</span
           ></a
         >
-        <button type="button" class="site-game-link" data-open-view="game">Jogar agora <span aria-hidden="true">↗</span></button>
+        <button type="button" class="site-game-link" data-open-view="chooser">Jogar <span aria-hidden="true">↗</span></button>
         <button class="navbar-toggler"
           type="button"
           data-bs-toggle="collapse"
@@ -1416,7 +1438,7 @@ body{margin:0}
             <li class="nav-item">
               <a class="nav-link" href="#quiz">Quiz</a>
             </li>
-            <li class="nav-item"><a class="nav-link" href="#game-view" data-open-view="game">Jogar</a></li>
+            <li class="nav-item"><a class="nav-link" href="#play-choice-dialog" data-open-view="chooser">Jogar</a></li>
           </ul>
         </div>
       </div>
@@ -1852,9 +1874,21 @@ body{margin:0}
   </section>
   <section id="game-view" class="app-view" aria-label="ROMAN: Guardiã das Estrelas" hidden>
     <div class="roman-game-shell">
-      <div class="roman-stage"><canvas id="c" aria-label="Área do jogo ROMAN: Guardiã das Estrelas"></canvas><button type="button" class="roman-return" data-return-site="#inicio" aria-label="Voltar ao site Space Theory">← VOLTAR AO SITE</button></div>
+      <div class="roman-stage"><canvas id="c" aria-label="Área do jogo ROMAN: Guardiã das Estrelas"></canvas><button type="button" class="roman-return" data-return-site="#inicio" aria-label="Voltar ao site Space Theory">← VOLTAR AO SITE</button><button type="button" class="roman-fullscreen" aria-label="Ativar tela cheia" aria-pressed="false" title="Ativar tela cheia"><span aria-hidden="true">⛶</span></button><div id="roman-mobile-status" class="roman-mobile-status" role="status" aria-live="polite" hidden></div></div>
     </div>
   </section>
+  <dialog id="play-choice-dialog" aria-labelledby="play-choice-title">
+    <div class="play-choice-panel">
+      <button type="button" data-close-play-choice aria-label="Fechar seleção">×</button>
+      <p class="play-choice-kicker">SPACE THEORY</p>
+      <h2 id="play-choice-title">Como quer continuar?</h2>
+      <p class="play-choice-copy">Escolha uma experiência. Você pode voltar ao conteúdo do site sem perder o ponto em que parou.</p>
+      <div class="play-choice-actions">
+        <button type="button" data-open-view="game">Jogar ROMAN</button>
+        <button type="button" data-open-view="quiz">Fazer o quiz</button>
+      </div>
+    </div>
+  </dialog>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer onerror="document.documentElement.classList.add('no-bootstrap')"></script>
   <script>(function(){
 // Pequenas melhorias de navegação; o menu Bootstrap funciona sem este arquivo.
@@ -2102,7 +2136,28 @@ const KEYS=[
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 let A;
-const settings={volume:50,fps:60,quality:'high'};
+const GAME_FPS_OPTIONS=[0,30,60,120,144,165];
+function loadGameSettings(){
+  const defaults={volume:50,fps:60,quality:'high',mobileHudOpacity:50};
+  try{
+    const saved=JSON.parse(localStorage.getItem('roman-game-settings')||'null');
+    if(!saved||typeof saved!=='object')return defaults;
+    const volume=Number(saved.volume),fps=Number(saved.fps),opacity=Number(saved.mobileHudOpacity);
+    return {volume:Number.isFinite(volume)?cl(volume,0,100):defaults.volume,
+      fps:GAME_FPS_OPTIONS.includes(fps)?fps:defaults.fps,
+      quality:saved.quality==='low'?'low':'high',
+      mobileHudOpacity:Number.isFinite(opacity)?cl(opacity,0,100):defaults.mobileHudOpacity};
+  }catch{return defaults}
+}
+const settings=loadGameSettings();
+function saveGameSettings(){try{localStorage.setItem('roman-game-settings',JSON.stringify(settings))}catch{}}
+function setSettingsSlider(id,value){
+  const v=Math.round(cl(value,0,100));
+  if(id==='settings:volume')settings.volume=v;
+  else if(id==='settings:mobile-opacity')settings.mobileHudOpacity=v;
+  else return;
+  saveGameSettings();
+}
 const musicTracks={
   menu:new Audio('SNCT/assets/audio/menu.mp3'),
   normal:new Audio('SNCT/assets/audio/normal.mp3'),
@@ -2227,6 +2282,16 @@ const touchBtns = {
   spec: {label:'SUPER',k:'KeyL',sprite:'super'}
 };
 const touchState = {KeyW:0, KeyS:0, KeyA:0, KeyD:0, KeyJ:0, KeyK:0, KeyL:0, Enter:0, Escape:0};
+let focusTouchId=null,focusPauseTouchId=null,focusPointerId=null;
+let mobileCheatTapCount=0,mobileCheatLastTap=0,mobileCheatTouchId=null;
+function resetMobileCheatSequence(){mobileCheatTapCount=0;mobileCheatLastTap=0;mobileCheatTouchId=null}
+function releaseHeldInputs(){
+  for(const key in K)K[key]=0;
+  for(const key in touchState)touchState[key]=0;
+  joyTouchId=null;focusTouchId=null;focusPauseTouchId=null;focusPointerId=null;
+  resetMobileCheatSequence();
+  const layout=touchControlLayout();joyStick.x=layout.joy.x;joyStick.y=layout.joy.y;
+}
 const MOBILE_SPRITES={};
 ['joystick-base','joystick-pressed','stick-base','stick-pressed','fire','fire-pressed','swap','swap-pressed','super','super-pressed','confirm','confirm-pressed','pause','pause-pressed','back','back-pressed'].forEach(name=>{const image=new Image();image.src='SNCT/assets/sprites/mobile/'+name+'.png';MOBILE_SPRITES[name]=image});
 function drawMobilePromptIcon(name,x,y,size,alpha=.9){const image=MOBILE_SPRITES[name];if(image?.complete&&image.naturalWidth){X.save();X.globalAlpha=alpha;X.drawImage(image,x-size/2,y-size/2,size,size);X.restore()}}
@@ -2237,10 +2302,25 @@ function refreshTouchScale(){
   const displayScale=Math.min(rect.width/W,rect.height/H);
   touchUiScale=cl(.62/Math.max(displayScale,.25),.45,1.45);
 }
-addEventListener('resize',refreshTouchScale,{passive:true});
+addEventListener('resize',()=>{refreshTouchScale();if(inputDevices.includes('touch')||focusPointerId!==null)releaseHeldInputs()},{passive:true});
+addEventListener('orientationchange',()=>{releaseHeldInputs();requestAnimationFrame(refreshTouchScale)},{passive:true});
+addEventListener('blur',releaseHeldInputs);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseHeldInputs()});
 function touchControlLayout(){
   const scale=touchUiScale;
   return {scale,joy:{x:W*.13,y:H*.72,r:68*scale,hitR:100*scale},actions:{fire:{x:W*.92,y:H*.68,r:50*scale,...touchBtns.fire},mode:{x:W*.64,y:H*.68,r:46*scale,...touchBtns.mode},spec:{x:W*.78,y:H*.44,r:46*scale,...touchBtns.spec}},pause:{x:W-36*scale,y:H*.34,r:36*scale}};
+}
+
+function registerMobileCheatTap(touch){
+  if(scene!=='pause'||!touch){resetMobileCheatSequence();return false}
+  const rect=C.getBoundingClientRect();if(!rect.width||!rect.height)return false;
+  const x=(touch.clientX-rect.left)*W/rect.width,y=(touch.clientY-rect.top)*H/rect.height;
+  const titleZone=Math.abs(x-W/2)<=Math.min(150,W*.22)&&Math.abs(y-H*.235)<=H*.045;
+  if(!titleZone){resetMobileCheatSequence();return false}
+  const now=performance.now();if(now-mobileCheatLastTap>4200)mobileCheatTapCount=0;
+  mobileCheatLastTap=now;mobileCheatTapCount++;
+  if(mobileCheatTapCount<5)return false;
+  resetMobileCheatSequence();scene='cheats';menuCursor=0;releaseHeldInputs();return true;
 }
 
 function updateTouches(e){
@@ -2281,24 +2361,52 @@ function updateTouches(e){
 }
 
 ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
-  addEventListener(evt, e => {
+  addEventListener(evt,e=>{
     if(!gameActive)return;
-    if(e.target?.closest?.('.roman-return'))return;
+    if(e.target?.closest?.('.roman-return,.roman-fullscreen'))return;
     e.preventDefault();
     if(evt==='touchstart')noteInputDevice('touch',0);
+    if(evt==='touchstart'&&scene==='pause'){
+      if(e.touches.length===1&&e.changedTouches?.length===1&&mobileCheatTouchId===null){
+        const secretTouch=e.changedTouches[0];mobileCheatTouchId=secretTouch.identifier;
+        if(registerMobileCheatTap(secretTouch))return;
+      }else resetMobileCheatSequence();
+    }else if(evt==='touchstart'&&scene!=='pause')resetMobileCheatSequence();
+    if((evt==='touchend'||evt==='touchcancel')&&mobileCheatTouchId!==null){
+      for(const ended of Array.from(e.changedTouches||[]))if(ended.identifier===mobileCheatTouchId)mobileCheatTouchId=null;
+      if(evt==='touchcancel'&&e.touches.length===0)mobileCheatTouchId=null;
+    }
     if(scene==='play'&&rewardNotice){if(evt==='touchstart'&&e.touches.length)continueAfterReward();return}
     if(scene==='play'&&focusMinigame?.active){
-      if(evt==='touchstart'&&e.touches.length){const rect=C.getBoundingClientRect(),touch=e.touches[0],x=(touch.clientX-rect.left)*W/rect.width,y=(touch.clientY-rect.top)*H/rect.height,layout=touchControlLayout();if(Math.hypot(x-layout.pause.x,y-layout.pause.y)<=layout.pause.r+12*layout.scale)K.Escape=2;else K.Space=2}
-      if(e.touches.length===0){K.Space=0;K.Escape=0}return;
+      const rect=C.getBoundingClientRect(),layout=touchControlLayout();
+      if(evt==='touchstart'){
+        const touch=e.changedTouches?.[0];
+        if(touch&&focusTouchId===null&&focusPauseTouchId===null){
+          const x=(touch.clientX-rect.left)*W/rect.width,y=(touch.clientY-rect.top)*H/rect.height;
+          if(Math.hypot(x-layout.pause.x,y-layout.pause.y)<=layout.pause.r+12*layout.scale){focusPauseTouchId=touch.identifier;K.Escape=2}
+          else{focusTouchId=touch.identifier;K.Space=2}
+        }
+      }else if(evt==='touchmove'){
+        const activeTouches=Array.from(e.touches||[]);
+        if(focusTouchId!==null&&!activeTouches.some(touch=>touch.identifier===focusTouchId)){focusTouchId=null;K.Space=0}
+        if(focusPauseTouchId!==null&&!activeTouches.some(touch=>touch.identifier===focusPauseTouchId)){focusPauseTouchId=null;K.Escape=0}
+      }else{
+        const ended=Array.from(e.changedTouches||[]);
+        if(focusTouchId!==null&&ended.some(touch=>touch.identifier===focusTouchId)){focusTouchId=null;K.Space=0}
+        if(focusPauseTouchId!==null&&ended.some(touch=>touch.identifier===focusPauseTouchId)){focusPauseTouchId=null;K.Escape=0}
+        if(e.touches.length===0){focusTouchId=null;focusPauseTouchId=null;K.Space=0;K.Escape=0}
+      }
+      return;
     }
     if(evt==='touchstart'&&e.touches.length&&scene!=='play'&&scene!=='intro'&&scene!=='ready'){
-      const touch=e.touches[0];handlePointer(touch.clientX,touch.clientY);return;
+      const touch=e.changedTouches?.[0]||e.touches[0];handlePointer(touch.clientX,touch.clientY);return;
     }
-    if(e.touches.length === 0){
-      const layout=touchControlLayout();joyTouchId = null; joyStick.x = layout.joy.x; joyStick.y = layout.joy.y;
-      for(const k in touchState){ if(touchState[k]){ K[k] = 0; touchState[k] = 0; } }
-    } else { updateTouches(e); }
-  }, {passive: false});
+    if(e.touches.length===0){
+      const layout=touchControlLayout();joyTouchId=null;joyStick.x=layout.joy.x;joyStick.y=layout.joy.y;
+      for(const k in touchState){if(touchState[k]){K[k]=0;touchState[k]=0}}
+      if(evt==='touchcancel'){K.Space=0;K.Escape=0}
+    }else updateTouches(e);
+  },{passive:false});
 });
 
 function addScore(p, basePoints, reason){
@@ -2351,6 +2459,7 @@ function createBoss(index){
 
 function pauseGame(){
   if(scene!=='play')return;
+  releaseHeldInputs();
   pauseCards.push(STAR_CARDS[pauseCount%STAR_CARDS.length]);pauseCount++;
   scene='pause';menuCursor=0;
 }
@@ -2474,9 +2583,9 @@ function activateButton(id){
   if(id.startsWith('settings:player:')){remapPending=null;controlPlayer=Number(id.split(':')[2]);menuCursor=2+controlPlayer;return}
   if(id.startsWith('settings:bind:')){const [, ,player,action]=id.split(':');remapPending={player:Number(player),action};return}
   if(id==='settings:controls:reset'){gamepadBindings[controlPlayer]={...GAMEPAD_DEFAULTS};saveGamepadBindings();remapPending=null;return}
-  if(id==='settings:volume')return;
-  if(id.startsWith('settings:fps:')){settings.fps=Number(id.split(':')[2]);return}
-  if(id==='settings:quality'){settings.quality=settings.quality==='high'?'low':'high';return}
+  if(id==='settings:volume'||id==='settings:mobile-opacity')return;
+  if(id.startsWith('settings:fps:')){settings.fps=Number(id.split(':')[2]);saveGameSettings();return}
+  if(id==='settings:quality'){settings.quality=settings.quality==='high'?'low':'high';saveGameSettings();return}
   if(id==='cheat:god'){cheatSettings.god=!cheatSettings.god;return}
   if(id==='cheat:health'){cheatSettings.infiniteHealth=!cheatSettings.infiniteHealth;return}
   if(id.startsWith('cheat:damage:')){cheatSettings.damageMultiplier=Number(id.split(':')[2]);return}
@@ -2514,13 +2623,19 @@ function handlePointer(clientX,clientY){
   if(scene==='splash'){scene='mainmenu';menuCursor=0;return}
   for(let i=uiButtons.length-1;i>=0;i--){const b=uiButtons[i];if(b.disabled||x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)continue;
     menuCursor=i;snd(680,.055,'triangle',.025,150);
-    if(b.type==='slider')settings.volume=Math.round(cl((x-b.trackX)/b.trackW*100,0,100));else activateButton(b.id);
+    if(b.type==='slider')setSettingsSlider(b.id,cl((x-b.trackX)/b.trackW*100,0,100));else activateButton(b.id);
     return;
   }
 }
 C.addEventListener('click',e=>{if(gameActive)handlePointer(e.clientX,e.clientY)});
-C.addEventListener('pointerdown',e=>{if(!gameActive)return;if(e.pointerType==='mouse')noteInputDevice('keyboard',0);unlockMusic();if(scene==='play'&&focusMinigame?.active)K.Space=2});
-addEventListener('pointerup',()=>{if(gameActive&&focusMinigame?.active)K.Space=0});
+C.addEventListener('pointerdown',e=>{
+  if(!gameActive)return;
+  if(e.pointerType==='mouse')noteInputDevice('keyboard',0);
+  unlockMusic();
+  if(scene==='play'&&focusMinigame?.active&&e.pointerType!=='touch'){focusPointerId=e.pointerId;K.Space=2}
+});
+addEventListener('pointerup',e=>{if(focusPointerId===e.pointerId){focusPointerId=null;K.Space=0}});
+addEventListener('pointercancel',e=>{if(focusPointerId===e.pointerId){focusPointerId=null;K.Space=0}});
 C.addEventListener('mousemove',e=>{
   const rect=C.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
   for(let i=uiButtons.length-1;i>=0;i--){const b=uiButtons[i];if(!b.disabled&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){menuCursor=i;menuFocus='pointer';break}}
@@ -2644,9 +2759,10 @@ function step(dt){
     }
     if(upPressed||downPressed||((leftPressed||rightPressed)&&scene!=='mainmenu')||K.Enter===2||K.Space===2)menuFocus='keyboard';
     if(menuCursor!==oldCursor)snd(560,.045,'triangle',.018,100);
-    if(scene==='settings'&&settingsTab==='general'&&uiButtons[menuCursor]?.id==='settings:volume'){
-      if(K.ArrowLeft===2||K.KeyA===2)settings.volume=cl(settings.volume-5,0,100);
-      if(K.ArrowRight===2||K.KeyD===2)settings.volume=cl(settings.volume+5,0,100);
+    if(scene==='settings'&&settingsTab==='general'&&uiButtons[menuCursor]?.type==='slider'){
+      const sliderId=uiButtons[menuCursor].id,currentValue=sliderId==='settings:volume'?settings.volume:settings.mobileHudOpacity;
+      if(K.ArrowLeft===2||K.KeyA===2)setSettingsSlider(sliderId,currentValue-5);
+      if(K.ArrowRight===2||K.KeyD===2)setSettingsSlider(sliderId,currentValue+5);
     }
     if((K.Enter===2||K.Space===2)&&uiButtons.length)activateButton(uiButtons[menuCursor]?.id);
     if(scene==='diff'){
@@ -3050,14 +3166,27 @@ function renderWorldObjects(){
 
 function drawTouchOverlay(){
   if(inputDevices[0]!=='touch')return;
-  const layout=touchControlLayout(),drawIcon=(name,x,y,size,alpha=.86)=>{const image=MOBILE_SPRITES[name];X.save();X.globalAlpha=alpha;if(image?.complete&&image.naturalWidth)X.drawImage(image,x-size/2,y-size/2,size,size);else{X.fillStyle='rgba(10,16,37,.75)';X.strokeStyle='#8be8ff';X.lineWidth=2;X.beginPath();X.arc(x,y,size*.4,0,Math.PI*2);X.fill();X.stroke()}X.restore()};
+  const layout=touchControlLayout(),opacity=settings.mobileHudOpacity/100,visualScale=.92;
+  const drawIcon=(name,x,y,size,alpha=.86)=>{
+    const image=MOBILE_SPRITES[name];X.save();X.globalAlpha=alpha*opacity;
+    if(image?.complete&&image.naturalWidth)X.drawImage(image,x-size/2,y-size/2,size,size);
+    else{X.fillStyle='rgba(10,16,37,.75)';X.strokeStyle='#8be8ff';X.lineWidth=2;X.beginPath();X.arc(x,y,size*.4,0,Math.PI*2);X.fill();X.stroke()}
+    X.restore();
+  };
+  const drawLabel=(label,x,y,size)=>{X.save();X.globalAlpha=opacity;T(label,x,y,size,'#d9e5f5','center','700 '+size+'px system-ui,sans-serif');X.restore()};
   const labelSize=16*layout.scale;
-  if(focusMinigame?.active){drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,layout.pause.r*2,.92);return}
-  const joyHeld=joyTouchId!==null;drawIcon(joyHeld?'joystick-pressed':'joystick-base',layout.joy.x,layout.joy.y,layout.joy.r*2,.78);
-  T('MOVER',layout.joy.x,layout.joy.y-layout.joy.r-12*layout.scale,labelSize,'#d9e5f5','center','700 '+labelSize+'px system-ui,sans-serif');
-  const stick=MOBILE_SPRITES[joyHeld?'stick-pressed':'stick-base'],stickW=layout.joy.r*.82,stickH=layout.joy.r*.70;if(stick?.complete&&stick.naturalWidth){X.save();X.globalAlpha=.96;X.drawImage(stick,joyStick.x-stickW/2,joyStick.y-stickH/2,stickW,stickH);X.restore()}
-  for(const bKey in layout.actions){const btn=layout.actions[bKey],pressed=!!touchState[btn.k],labelY=bKey==='spec'?btn.y-btn.r-14*layout.scale:btn.y+btn.r+14*layout.scale;drawIcon(btn.sprite+(pressed?'-pressed':''),btn.x,btn.y,btn.r*2,pressed ? .92 : .86);T(btn.label,btn.x,labelY,labelSize,'#d9e5f5','center','700 '+labelSize+'px system-ui,sans-serif')}
-  drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,layout.pause.r*2,.92);
+  if(focusMinigame?.active){drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,layout.pause.r*2*visualScale,.92);return}
+  const joyHeld=joyTouchId!==null;drawIcon(joyHeld?'joystick-pressed':'joystick-base',layout.joy.x,layout.joy.y,layout.joy.r*2*visualScale,.78);
+  drawLabel('MOVER',layout.joy.x,layout.joy.y-layout.joy.r*visualScale-12*layout.scale,labelSize);
+  const stick=MOBILE_SPRITES[joyHeld?'stick-pressed':'stick-base'],stickW=layout.joy.r*.82*visualScale,stickH=layout.joy.r*.70*visualScale;
+  if(stick?.complete&&stick.naturalWidth){X.save();X.globalAlpha=.96*opacity;X.drawImage(stick,joyStick.x-stickW/2,joyStick.y-stickH/2,stickW,stickH);X.restore()}
+  for(const bKey in layout.actions){
+    const btn=layout.actions[bKey],pressed=!!touchState[btn.k],visualRadius=btn.r*visualScale;
+    const labelY=bKey==='spec'?btn.y-visualRadius-14*layout.scale:btn.y+visualRadius+14*layout.scale;
+    drawIcon(btn.sprite+(pressed?'-pressed':''),btn.x,btn.y,visualRadius*2,pressed?.92:.86);
+    drawLabel(btn.label,btn.x,labelY,labelSize);
+  }
+  drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,layout.pause.r*2*visualScale,.92);
 }
 
 function draw(){
@@ -3369,14 +3498,15 @@ function drawSettings(){
     drawMenuButton('settings:back','VOLTAR',W*.55,H*.83,W*.25,36,menuCursor===15,true);
     return;
   }
-  drawSlider('settings:volume','VOLUME',settings.volume,W*.32,H*.34,W*.36);
-  T('LIMITE DE FPS',W/2,H*.42,17,'#cbd7ed','center','600 17px system-ui,sans-serif');
+  drawSlider('settings:volume','VOLUME',settings.volume,W*.32,H*.315,W*.36);
+  T('LIMITE DE FPS',W/2,H*.405,17,'#cbd7ed','center','600 17px system-ui,sans-serif');
   const fpsOptions=[[30,'30'],[60,'60'],[120,'120'],[144,'144'],[165,'165'],[0,'SEM LIMITE']];
-  roundedPanelPath(W*.14,H*.445,W*.72,H*.22,12);X.fillStyle='rgba(5,10,26,.24)';X.fill();X.strokeStyle='rgba(139,232,255,.14)';X.lineWidth=1;X.stroke();
-  fpsOptions.forEach(([value,label],i)=>{const col=i%3,row=Math.floor(i/3),bx=W*.16+col*W*.23,by=H*.46+row*H*.105;drawMenuButton('settings:fps:'+value,label,bx,by,W*.20,42,settings.fps===value||menuCursor===i+3,true)});
-  T('Máximo escolhido: '+(settings.fps===0?'sem limite':settings.fps+' FPS'),W/2,H*.69,14,'#a9b6d2','center','14px system-ui,sans-serif');
-  drawMenuButton('settings:quality','GRÁFICOS: '+(settings.quality==='high'?'ALTO':'ECONÔMICO'),W*.29,H*.73,W*.42,42,menuCursor===9,true);
-  drawMenuButton('settings:back','VOLTAR',W*.39,H*.83,W*.22,38,menuCursor===10,true);
+  roundedPanelPath(W*.14,H*.425,W*.72,H*.205,12);X.fillStyle='rgba(5,10,26,.24)';X.fill();X.strokeStyle='rgba(139,232,255,.14)';X.lineWidth=1;X.stroke();
+  fpsOptions.forEach(([value,label],i)=>{const col=i%3,row=Math.floor(i/3),bx=W*.16+col*W*.23,by=H*.44+row*H*.095;drawMenuButton('settings:fps:'+value,label,bx,by,W*.20,38,settings.fps===value||menuCursor===i+3,true)});
+  T('Máximo escolhido: '+(settings.fps===0?'sem limite':settings.fps+' FPS'),W/2,H*.655,14,'#a9b6d2','center','14px system-ui,sans-serif');
+  drawSlider('settings:mobile-opacity','OPACIDADE DO HUD MOBILE',settings.mobileHudOpacity,W*.32,H*.73,W*.36);
+  drawMenuButton('settings:quality','GRÁFICOS: '+(settings.quality==='high'?'ALTO':'ECONÔMICO'),W*.29,H*.775,W*.42,32,menuCursor===10,true);
+  drawMenuButton('settings:back','VOLTAR',W*.39,H*.845,W*.22,34,menuCursor===11,true);
 }
 function drawPause(){
   X.fillStyle='rgba(8,6,22,.46)';X.fillRect(0,0,W,H);
@@ -3621,46 +3751,111 @@ function loop(n){
 }
 function setGameActive(active){
   active=!!active;if(active===gameActive)return;gameActive=active;
-  if(!active){if(gameFrame)cancelAnimationFrame(gameFrame);gameFrame=0;for(const k in K)K[k]=0;for(const track of Object.values(musicTracks))track.pause();try{A?.suspend()?.catch(()=>{})}catch{}return}
+  if(!active){if(gameFrame)cancelAnimationFrame(gameFrame);gameFrame=0;releaseHeldInputs();for(const track of Object.values(musicTracks))track.pause();try{A?.suspend()?.catch(()=>{})}catch{}return}
   refreshTouchScale();
   try{A?.resume()?.catch(()=>{})}catch{}
   last=performance.now();lastRendered=last;updateMusicForScene();
   if(musicUnlocked){const current=musicTracks[activeMusicKey];if(current?.paused){const playback=current.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{})}}
   gameFrame=requestAnimationFrame(loop);
 }
-window.RomanGame={setActive:setGameActive};
+window.RomanGame={setActive:setGameActive,releaseInputs:releaseHeldInputs};
 
 })();</script>
   <script>
   (function(){
     const views={site:document.getElementById('site-view'),quiz:document.getElementById('quiz-view'),game:document.getElementById('game-view')};
-    let active='site';
-    let pendingReturnHash='';
-    function showView(name,{push=false,returnHash='#inicio'}={}){
-      if(!views[name])name='site';
-      active=name;
-      for(const [key,element] of Object.entries(views))element.hidden=key!==name;
-      document.body.classList.toggle('quiz-page',name==='quiz');
-      document.body.classList.toggle('roman-game-active',name==='game');
-      window.RomanGame?.setActive(name==='game');
-      if(push){try{history.pushState({romanAppView:name,returnHash},'',name==='site'?(returnHash||'#inicio'):(name==='game'?'#roman-game':'#roman-quiz'))}catch{}}
-      if(name==='site'&&returnHash){requestAnimationFrame(()=>{const target=document.querySelector(returnHash);target?.scrollIntoView({block:'start'});});}
-      else if(name==='quiz'){window.scrollTo(0,0);requestAnimationFrame(()=>document.querySelector('#quiz-app')?.focus({preventScroll:true}));}
+    const chooser=document.getElementById('play-choice-dialog'),fullscreenButton=document.querySelector('.roman-fullscreen'),fullscreenStatus=document.getElementById('roman-mobile-status');
+    let active='site',chooserContext=null,pendingReturnHash='',pendingReturnScrollY=null,lastSiteScrollY=0,lastSiteHash='#inicio',statusTimer=0;
+    function scrollToSitePosition(returnHash,returnScrollY){
+      requestAnimationFrame(()=>{
+        if(Number.isFinite(returnScrollY))window.scrollTo({top:Math.max(0,returnScrollY),behavior:'auto'});
+        else if(returnHash)document.querySelector(returnHash)?.scrollIntoView({block:'start'});
+      });
     }
+    function showView(name,{push=false,returnHash='#inicio',returnScrollY=null}={}){
+      if(!views[name])name='site';
+      if(name!=='game'&&(document.fullscreenElement||document.webkitFullscreenElement)){
+        const exit=document.exitFullscreen||document.webkitExitFullscreen;
+        try{const result=exit?.call(document);result?.catch?.(()=>{})}catch{}
+      }
+      active=name;for(const [key,element] of Object.entries(views))element.hidden=key!==name;
+      document.body.classList.toggle('quiz-page',name==='quiz');document.body.classList.toggle('roman-game-active',name==='game');
+      window.RomanGame?.setActive(name==='game');
+      if(push){try{history.pushState({romanAppView:name,returnHash,returnScrollY},'',name==='site'?(returnHash||'#inicio'):(name==='game'?'#roman-game':'#roman-quiz'))}catch{}}
+      if(name==='site')scrollToSitePosition(returnHash,returnScrollY);
+      else if(name==='quiz'){window.scrollTo(0,0);requestAnimationFrame(()=>document.querySelector('#quiz-app')?.focus({preventScroll:true}))}
+    }
+    function openChooser(trigger){
+      if(!chooser)return;
+      chooserContext={returnHash:location.hash||lastSiteHash||'#inicio',returnScrollY:window.scrollY,trigger};
+      lastSiteScrollY=window.scrollY;lastSiteHash=chooserContext.returnHash;
+      if(typeof chooser.showModal==='function')chooser.showModal();else chooser.setAttribute('open','');
+      requestAnimationFrame(()=>chooser.querySelector('[data-open-view]')?.focus());
+    }
+    function showFullscreenStatus(message){
+      if(!fullscreenStatus)return;
+      fullscreenStatus.textContent=message;fullscreenStatus.hidden=false;
+      clearTimeout(statusTimer);statusTimer=setTimeout(()=>{fullscreenStatus.hidden=true},3500);
+    }
+    function isGameFullscreen(){return document.fullscreenElement===views.game||document.webkitFullscreenElement===views.game}
+    function updateFullscreenButton(){
+      if(!fullscreenButton)return;
+      const fullscreen=isGameFullscreen();
+      fullscreenButton.setAttribute('aria-pressed',String(fullscreen));
+      fullscreenButton.setAttribute('aria-label',fullscreen?'Sair da tela cheia':'Ativar tela cheia');
+      fullscreenButton.title=fullscreen?'Sair da tela cheia':'Ativar tela cheia';
+    }
+    async function toggleFullscreen(){
+      if(active!=='game')return;
+      if(document.fullscreenElement||document.webkitFullscreenElement){
+        const exit=document.exitFullscreen||document.webkitExitFullscreen;
+        try{await exit?.call(document)}catch{showFullscreenStatus('Não foi possível sair da tela cheia neste navegador.')}
+        return;
+      }
+      const target=views.game,request=target.requestFullscreen||target.webkitRequestFullscreen;
+      if(!request){showFullscreenStatus('Tela cheia indisponível. Use “Adicionar à Tela Inicial” no menu do navegador.');return}
+      try{await request.call(target,{navigationUI:'hide'})}
+      catch{try{await request.call(target)}catch{showFullscreenStatus('Este navegador bloqueou a tela cheia. Tente novamente pelo botão.')}}
+    }
+    fullscreenButton?.addEventListener('click',event=>{event.preventDefault();toggleFullscreen()});
+    document.addEventListener('fullscreenchange',()=>{updateFullscreenButton();window.RomanGame?.releaseInputs()});
+    document.addEventListener('webkitfullscreenchange',()=>{updateFullscreenButton();window.RomanGame?.releaseInputs()});
+    chooser?.addEventListener('close',()=>{
+      const trigger=chooserContext?.trigger;chooserContext=null;
+      if(active==='site'&&trigger?.isConnected)trigger.focus();
+    });
     document.addEventListener('click',event=>{
+      const closeChooser=event.target.closest('[data-close-play-choice]');
+      if(closeChooser){event.preventDefault();if(chooser?.open)chooser.close();else chooser?.removeAttribute('open');return}
       const open=event.target.closest('[data-open-view]');
-      if(open){event.preventDefault();showView(open.dataset.openView,{push:true,returnHash:location.hash||'#inicio'});return;}
+      if(open){
+        event.preventDefault();const targetView=open.dataset.openView;
+        if(targetView==='chooser'){openChooser(open);return}
+        let returnHash=location.hash||lastSiteHash||'#inicio',returnScrollY=active==='site'?window.scrollY:lastSiteScrollY;
+        if(chooserContext){
+          returnHash=chooserContext.returnHash;returnScrollY=chooserContext.returnScrollY;
+          chooserContext=null;if(chooser?.open)chooser.close();else chooser?.removeAttribute('open');
+        }else if(active==='site'){lastSiteScrollY=returnScrollY;lastSiteHash=returnHash}
+        showView(targetView,{push:true,returnHash,returnScrollY});return;
+      }
       const back=event.target.closest('[data-return-site]');
-      if(back){event.preventDefault();const targetHash=back.dataset.returnSite||'#inicio';if(history.state?.romanAppView){pendingReturnHash=targetHash;history.back();}else showView('site',{push:false,returnHash:targetHash});}
+      if(back){
+        event.preventDefault();
+        const state=history.state,targetHash=back.dataset.returnSite||state?.returnHash||lastSiteHash||'#inicio';
+        pendingReturnHash=targetHash;pendingReturnScrollY=Number.isFinite(state?.returnScrollY)?state.returnScrollY:lastSiteScrollY;
+        if(state?.romanAppView)history.back();
+        else{const hash=pendingReturnHash,scrollY=pendingReturnScrollY;pendingReturnHash='';pendingReturnScrollY=null;showView('site',{push:false,returnHash:hash,returnScrollY:scrollY})}
+      }
     });
     window.addEventListener('popstate',event=>{
-      const name=event.state?.romanAppView||'site';
-      const returnHash=pendingReturnHash||event.state?.returnHash||location.hash||'#inicio';pendingReturnHash='';
-      showView(name,{push:false,returnHash});
+      const state=event.state||{},name=state.romanAppView||'site';
+      const returnHash=pendingReturnHash||state.returnHash||location.hash||lastSiteHash||'#inicio';
+      const returnScrollY=pendingReturnScrollY!==null?pendingReturnScrollY:Number.isFinite(state.returnScrollY)?state.returnScrollY:lastSiteScrollY;
+      pendingReturnHash='';pendingReturnScrollY=null;
+      if(name==='site'){lastSiteScrollY=returnScrollY;lastSiteHash=returnHash}
+      showView(name,{push:false,returnHash,returnScrollY});
     });
-    if(document.documentElement.classList.contains('no-bootstrap')){
-      document.querySelector('.navbar-toggler')?.setAttribute('aria-label','Abrir menu de navegação');
-    }
+    if(document.documentElement.classList.contains('no-bootstrap'))document.querySelector('.navbar-toggler')?.setAttribute('aria-label','Abrir menu de navegação');
     showView('site',{push:false,returnHash:''});
   })();
   </script>
