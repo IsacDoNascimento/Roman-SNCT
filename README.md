@@ -266,3 +266,12 @@ Para testar, abra o index.html da raiz em um navegador moderno ou sirva a pasta 
 ### 29. Botão de retorno integrado à área do jogo
 
 Removi a faixa superior externa e as margens/borda que emolduravam o canvas. O jogo agora ocupa a área útil inteira da janela, mantendo a proporção 16:9 e o fundo espacial nas laterais quando a tela não tiver essa proporção. O botão “Voltar ao site” foi movido para dentro da área do jogo, no canto superior direito, com margem segura para telas móveis e foco visível por teclado. Ele continua retornando ao Space Theory sem reiniciar a partida.
+
+
+### 30. Correções de navegação e HUD mobile
+
+O botão de retorno agora deixa os eventos touch passarem até o clique delegado da navegação; o listener global do jogo não cancela o toque quando ele começa sobre o botão. O alvo mantém área mínima de 48 px, respeita as margens seguras e permanece acima do canvas. O controle de pausa fica abaixo dele para não se sobrepor em telas baixas.
+
+O analógico e os botões de ação foram reposicionados para cima, ampliados e dimensionados pela escala CSS real do canvas, incluindo mudanças de orientação. O rótulo do super fica acima do ícone para separar os comandos. Desenho, centro do stick e hitboxes usam a mesma geometria. O espaço inferior direito permanece livre para a marca d’água do Netlify. Os comandos e as mecânicas permanecem iguais.
+
+Para conferir, abra o index.html da raiz em uma tela touch ou emulação mobile, teste retrato e paisagem, toque nos botões e use **Voltar ao site** durante o jogo. A validação executada inclui sintaxe dos scripts inline e presença dos recursos mobile em SNCT/assets/sprites/mobile/.

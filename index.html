@@ -1342,11 +1342,11 @@ a {
 @media(prefers-color-scheme:dark){#game-view:not([data-theme="light"]){--bg:#0d0b1a;--ink:#efe2c2;color-scheme:dark}}
 #game-view[data-theme="dark"]{--bg:#0d0b1a;--ink:#efe2c2;color-scheme:dark}
 #game-view .roman-game-shell{position:relative;height:100dvh;min-height:0;width:100%;overflow:hidden;background:#1b1440}
-#game-view .roman-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;touch-action:none;background:#1b1440}
+#game-view .roman-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;touch-action:auto;background:#1b1440}
 #game-view canvas{display:block;width:min(100vw,177.7778dvh);max-width:100%;height:auto;max-height:100dvh;aspect-ratio:16/9;border:0;background:#1b1440;touch-action:none}
-#game-view .roman-return{position:absolute;z-index:20;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 14px);border:1px solid rgba(111,201,237,.72);border-radius:999px;background:rgba(8,9,28,.82);color:#f6f4ff;padding:8px 13px;font:700 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.045em;cursor:pointer;box-shadow:0 0 12px rgba(81,203,240,.16);backdrop-filter:blur(5px)}
+#game-view .roman-return{position:absolute;z-index:30;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 10px);min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(111,201,237,.78);border-radius:999px;background:rgba(8,9,28,.88);color:#f6f4ff;padding:10px 14px;font:700 12px/1.1 Manrope,system-ui,sans-serif;letter-spacing:.035em;white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 0 12px rgba(81,203,240,.2);backdrop-filter:blur(5px)}
 #game-view .roman-return:hover,#game-view .roman-return:focus-visible{outline:2px solid #6fc9ed;outline-offset:2px;background:rgba(31,53,83,.96);box-shadow:0 0 15px rgba(81,203,240,.35)}
-@media(max-width:520px){#game-view .roman-return{top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);padding:7px 10px;font-size:10px}}
+@media(max-width:520px){#game-view .roman-return{top:calc(env(safe-area-inset-top,0px) + 6px);right:calc(env(safe-area-inset-right,0px) + 6px);min-height:48px;padding:10px 12px;font-size:11px}}
 
 
 .app-view[hidden]{display:none!important}
@@ -2219,8 +2219,8 @@ const V=X.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.0);V.addColorStop(0,'rg
 
 // Touch State
 let joyTouchId = null;
-const joyBase = {x: 130, y: H - 145, r: 72};
-const joyStick = {x: 130, y: H - 145};
+const joyBase = {x: W*.13, y: H*.72, r: 68};
+const joyStick = {x: W*.13, y: H*.72};
 const touchBtns = {
   fire: {label:'ATIRAR',k:'KeyJ',sprite:'fire'},
   mode: {label:'TROCAR',k:'KeyK',sprite:'swap'},
@@ -2230,9 +2230,17 @@ const touchState = {KeyW:0, KeyS:0, KeyA:0, KeyD:0, KeyJ:0, KeyK:0, KeyL:0, Ente
 const MOBILE_SPRITES={};
 ['joystick-base','joystick-pressed','stick-base','stick-pressed','fire','fire-pressed','swap','swap-pressed','super','super-pressed','confirm','confirm-pressed','pause','pause-pressed','back','back-pressed'].forEach(name=>{const image=new Image();image.src='SNCT/assets/sprites/mobile/'+name+'.png';MOBILE_SPRITES[name]=image});
 function drawMobilePromptIcon(name,x,y,size,alpha=.9){const image=MOBILE_SPRITES[name];if(image?.complete&&image.naturalWidth){X.save();X.globalAlpha=alpha;X.drawImage(image,x-size/2,y-size/2,size,size);X.restore()}}
+let touchUiScale=1;
+function refreshTouchScale(){
+  const rect=C.getBoundingClientRect();
+  if(!rect.width||!rect.height){touchUiScale=1;return}
+  const displayScale=Math.min(rect.width/W,rect.height/H);
+  touchUiScale=cl(.62/Math.max(displayScale,.25),.45,1.45);
+}
+addEventListener('resize',refreshTouchScale,{passive:true});
 function touchControlLayout(){
-  const scale=cl(Math.min(W/960,H/540),.72,1);
-  return {joy:{x:W*.115,y:H*.805,r:62*scale},actions:{fire:{x:W*.90,y:H*.815,r:38*scale,...touchBtns.fire},mode:{x:W*.785,y:H*.875,r:33*scale,...touchBtns.mode},spec:{x:W*.855,y:H*.675,r:33*scale,...touchBtns.spec}},pause:{x:W-39*scale,y:H*.17,r:25*scale}};
+  const scale=touchUiScale;
+  return {scale,joy:{x:W*.13,y:H*.72,r:68*scale,hitR:100*scale},actions:{fire:{x:W*.92,y:H*.68,r:50*scale,...touchBtns.fire},mode:{x:W*.64,y:H*.68,r:46*scale,...touchBtns.mode},spec:{x:W*.78,y:H*.44,r:46*scale,...touchBtns.spec}},pause:{x:W-36*scale,y:H*.34,r:36*scale}};
 }
 
 function updateTouches(e){
@@ -2248,7 +2256,7 @@ function updateTouches(e){
     const tx = (touch.clientX - rect.left) * scaleX;
     const ty = (touch.clientY - rect.top) * scaleY;
 
-    if(touch.identifier === joyTouchId || (joyTouchId === null && tx < W * 0.45&&ty>H*.55)){
+    if(touch.identifier === joyTouchId || (joyTouchId === null && Math.hypot(tx-layout.joy.x,ty-layout.joy.y)<=layout.joy.hitR)){
       joyTouchId = touch.identifier;joyActive = true;
       const dx = tx-layout.joy.x,dy = ty-layout.joy.y,dist = Math.hypot(dx,dy),maxR=layout.joy.r*.72;
       if(dist>maxR){joyStick.x=layout.joy.x+(dx/dist)*maxR;joyStick.y=layout.joy.y+(dy/dist)*maxR;}
@@ -2257,10 +2265,10 @@ function updateTouches(e){
       if(dx > 14) currentKeys.KeyD = true;
       if(dy < -14) currentKeys.KeyW = true;
       if(dy > 14) currentKeys.KeyS = true;
-    }else if(Math.hypot(tx-layout.pause.x,ty-layout.pause.y)<=layout.pause.r+12){currentKeys.Escape=true;
+    }else if(Math.hypot(tx-layout.pause.x,ty-layout.pause.y)<=layout.pause.r+12*layout.scale){currentKeys.Escape=true;
     }else if(tx>=W*.45){
       if(scene!=='play')currentKeys.Enter=true;
-      for(const bKey in layout.actions){const btn=layout.actions[bKey];if(Math.hypot(tx-btn.x,ty-btn.y)<=btn.r+12)currentKeys[btn.k]=true}
+      for(const bKey in layout.actions){const btn=layout.actions[bKey];if(Math.hypot(tx-btn.x,ty-btn.y)<=btn.r+12*layout.scale)currentKeys[btn.k]=true}
     }
   }
   if(!joyActive){joyTouchId=null;joyStick.x=layout.joy.x;joyStick.y=layout.joy.y}
@@ -2275,18 +2283,19 @@ function updateTouches(e){
 ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
   addEventListener(evt, e => {
     if(!gameActive)return;
+    if(e.target?.closest?.('.roman-return'))return;
     e.preventDefault();
     if(evt==='touchstart')noteInputDevice('touch',0);
     if(scene==='play'&&rewardNotice){if(evt==='touchstart'&&e.touches.length)continueAfterReward();return}
     if(scene==='play'&&focusMinigame?.active){
-      if(evt==='touchstart'&&e.touches.length){const rect=C.getBoundingClientRect(),touch=e.touches[0],x=(touch.clientX-rect.left)*W/rect.width,y=(touch.clientY-rect.top)*H/rect.height,layout=touchControlLayout();if(Math.hypot(x-layout.pause.x,y-layout.pause.y)<=layout.pause.r+12)K.Escape=2;else K.Space=2}
+      if(evt==='touchstart'&&e.touches.length){const rect=C.getBoundingClientRect(),touch=e.touches[0],x=(touch.clientX-rect.left)*W/rect.width,y=(touch.clientY-rect.top)*H/rect.height,layout=touchControlLayout();if(Math.hypot(x-layout.pause.x,y-layout.pause.y)<=layout.pause.r+12*layout.scale)K.Escape=2;else K.Space=2}
       if(e.touches.length===0){K.Space=0;K.Escape=0}return;
     }
     if(evt==='touchstart'&&e.touches.length&&scene!=='play'&&scene!=='intro'&&scene!=='ready'){
       const touch=e.touches[0];handlePointer(touch.clientX,touch.clientY);return;
     }
     if(e.touches.length === 0){
-      joyTouchId = null; joyStick.x = joyBase.x; joyStick.y = joyBase.y;
+      const layout=touchControlLayout();joyTouchId = null; joyStick.x = layout.joy.x; joyStick.y = layout.joy.y;
       for(const k in touchState){ if(touchState[k]){ K[k] = 0; touchState[k] = 0; } }
     } else { updateTouches(e); }
   }, {passive: false});
@@ -3042,12 +3051,13 @@ function renderWorldObjects(){
 function drawTouchOverlay(){
   if(inputDevices[0]!=='touch')return;
   const layout=touchControlLayout(),drawIcon=(name,x,y,size,alpha=.86)=>{const image=MOBILE_SPRITES[name];X.save();X.globalAlpha=alpha;if(image?.complete&&image.naturalWidth)X.drawImage(image,x-size/2,y-size/2,size,size);else{X.fillStyle='rgba(10,16,37,.75)';X.strokeStyle='#8be8ff';X.lineWidth=2;X.beginPath();X.arc(x,y,size*.4,0,Math.PI*2);X.fill();X.stroke()}X.restore()};
-  if(focusMinigame?.active){drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,48,.92);return}
-  const joyHeld=joyTouchId!==null;drawIcon(joyHeld?'joystick-pressed':'joystick-base',layout.joy.x,layout.joy.y,112,.74);
-  T('MOVER',layout.joy.x,layout.joy.y-62,9,'#d9e5f5','center','700 9px system-ui,sans-serif');
-  const stick=MOBILE_SPRITES[joyHeld?'stick-pressed':'stick-base'];if(stick?.complete&&stick.naturalWidth){X.save();X.globalAlpha=.96;X.drawImage(stick,joyStick.x-27,joyStick.y-23,54,46);X.restore()}
-  for(const bKey in layout.actions){const btn=layout.actions[bKey],pressed=!!touchState[btn.k];drawIcon(btn.sprite+(pressed?'-pressed':''),btn.x,btn.y,btn.r*1.9,pressed ? .9 : .82);T(btn.label,btn.x,btn.y+btn.r+12,9,'#d9e5f5','center','700 9px system-ui,sans-serif')}
-  drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,46,.9);
+  const labelSize=16*layout.scale;
+  if(focusMinigame?.active){drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,layout.pause.r*2,.92);return}
+  const joyHeld=joyTouchId!==null;drawIcon(joyHeld?'joystick-pressed':'joystick-base',layout.joy.x,layout.joy.y,layout.joy.r*2,.78);
+  T('MOVER',layout.joy.x,layout.joy.y-layout.joy.r-12*layout.scale,labelSize,'#d9e5f5','center','700 '+labelSize+'px system-ui,sans-serif');
+  const stick=MOBILE_SPRITES[joyHeld?'stick-pressed':'stick-base'],stickW=layout.joy.r*.82,stickH=layout.joy.r*.70;if(stick?.complete&&stick.naturalWidth){X.save();X.globalAlpha=.96;X.drawImage(stick,joyStick.x-stickW/2,joyStick.y-stickH/2,stickW,stickH);X.restore()}
+  for(const bKey in layout.actions){const btn=layout.actions[bKey],pressed=!!touchState[btn.k],labelY=bKey==='spec'?btn.y-btn.r-14*layout.scale:btn.y+btn.r+14*layout.scale;drawIcon(btn.sprite+(pressed?'-pressed':''),btn.x,btn.y,btn.r*2,pressed ? .92 : .86);T(btn.label,btn.x,labelY,labelSize,'#d9e5f5','center','700 '+labelSize+'px system-ui,sans-serif')}
+  drawIcon(K.Escape>0?'pause-pressed':'pause',layout.pause.x,layout.pause.y,layout.pause.r*2,.92);
 }
 
 function draw(){
@@ -3612,6 +3622,7 @@ function loop(n){
 function setGameActive(active){
   active=!!active;if(active===gameActive)return;gameActive=active;
   if(!active){if(gameFrame)cancelAnimationFrame(gameFrame);gameFrame=0;for(const k in K)K[k]=0;for(const track of Object.values(musicTracks))track.pause();try{A?.suspend()?.catch(()=>{})}catch{}return}
+  refreshTouchScale();
   try{A?.resume()?.catch(()=>{})}catch{}
   last=performance.now();lastRendered=last;updateMusicForScene();
   if(musicUnlocked){const current=musicTracks[activeMusicKey];if(current?.paused){const playback=current.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{})}}
