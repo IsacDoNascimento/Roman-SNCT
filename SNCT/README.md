@@ -4,9 +4,9 @@ Jogo arcade educativo criado para a SNCT. Este documento registra as mudanças f
 
 ## Como abrir o jogo
 
-No VS Code, abra a pasta `SNCT` e inicie a configuração **Open index.html** em **Executar e Depurar**. Ela abre `html/index.html` no navegador integrado.
+No VS Code, abra a pasta `Roman-SNCT` e inicie **Open index.html** em **Run and Debug**. A configuração abre `SNCT/jogo/index.html`.
 
-O jogo também pode ser aberto diretamente por `html/index.html`. O HTML busca o CSS em `../css/style.css` e o JavaScript em `../js/game.js`.
+O jogo também pode ser aberto diretamente por `SNCT/jogo/index.html`. O HTML carrega `style.css` e `game.js` da mesma pasta; os recursos de arte e áudio vêm de `SNCT/assets/`.
 
 ## Histórico de alterações
 
@@ -77,31 +77,14 @@ SNCT/
 ├── .vscode/
 │   └── launch.json
 ├── assets/
-│   ├── sprites/
-│   │   ├── p2-sheet.jpg       # Folha original do P2
-│   │   ├── ship-p2-1.png      # Quadros da nave do P2
-│   │   ├── ship-p2-2.png
-│   │   ├── ship-p2-3.png
-│   │   ├── ship-p2-4.png
-│   │   ├── source-sheet.jpg   # Folha original da nave e do tiro
-│   │   ├── ship-1.png         # Quadros da nave do P1
-│   │   ├── ship-2.png
-│   │   ├── ship-3.png
-│   │   ├── ship-4.png
-│   │   ├── ship-5.png
-│   │   └── shot-single.png
-│   └── rewards/
-│       ├── ag-carinae-color.png
-│       ├── ag-carinae-red.png
-│       └── pillars-of-creation.png
-├── css/
+├── jogo/
+│   ├── game.js
+│   ├── index.html
 │   └── style.css
-├── html/
-│   └── index.html
-├── js/
-│   └── game.js
 └── README.md
 ```
+
+O código ativo está em `jogo/`; os registros históricos abaixo preservam os caminhos usados nas etapas anteriores.
 
 ### 9. Versão 4.0: campanha, bosses e Foco Final
 
@@ -257,3 +240,13 @@ O painel agora começa próximo ao topo esquerdo, usando a área que antes ficav
 ### 26. Troca de telescópio do P2 por acionamento
 
 A troca de telescópio do P2 agora aceita somente a borda de pressionamento (`just pressed`) para as entradas auxiliares Ponto e Numpad decimal, assim como já ocorre com o comando principal do teclado e com o botão de controle. Manter qualquer uma dessas entradas pressionada não repete a troca; é necessário soltar e pressionar de novo. A correção vale para Cooperativo e Versus e não altera a entrada do P1.
+
+### 27. Revisão após o pull e polimento final
+
+O pull recente moveu os três arquivos ativos de `html/`, `css/` e `js/` para `jogo/`. Os caminhos relativos de `jogo/index.html` para o CSS, o JavaScript e `../assets/` estão coerentes. Atualizei as configurações **Open index.html** da raiz e de `SNCT/` para abrir a página ativa em `SNCT/jogo/index.html`, e corrigi o guia de abertura e a árvore atual deste README. Pastas antigas vazias não são mais usadas.
+
+Na revisão dos controles, o super do P2 tinha aliases de teclado que continuavam verdadeiros durante toda a tecla pressionada; se a barra carregasse novamente enquanto a tecla ainda estivesse baixa, poderia disparar outra vez. Os aliases `Enter` e `Shift direito` agora respondem somente ao quadro de início do pressionamento, como os demais controles por borda. A detecção de dispositivo também classifica as teclas de ação do P2 (`M`, `Enter` e `Shift direito`) no próprio jogador durante a partida.
+
+No Foco Final, o pequeno cartão de cada jogador agora identifica o método de entrada associado àquele jogador, em vez de usar o último método global, evitando que a indicação de P1 e P2 se misture. Os rótulos dos botões dos menus reduzem a fonte quando necessário para caber no botão selecionado e no espaço reservado aos indicadores. O canvas respeita margens de segurança de aparelhos móveis/notch e permanece limitado à área útil sem deformar a proporção 16:9.
+
+Verificação: não há script de testes, `package.json` ou Makefile no repositório. A revisão executou a checagem de sintaxe do JavaScript com `node --check`, conferiu referências de assets e caminhos de inicialização, e validou as entradas por borda do P2.

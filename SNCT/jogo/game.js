@@ -42,7 +42,7 @@ function isTouchOnlyDevice(){
 function multiPlayerModesAvailable(){return !isTouchOnlyDevice()||(!!getController(0)&&!!getController(1))}
 function inputFallback(player){return player===0&&isTouchOnlyDevice()?'touch':'keyboard'}
 addEventListener('keydown',e=>{
-  if(!e.repeat){const player=/^(Arrow|Numpad|Comma|Period|Slash)/.test(e.code)?1:0;noteInputDevice('keyboard',player);unlockMusic()}
+  if(!e.repeat){const p2GameplayKey=nP>1&&scene==='play'&&!rewardNotice&&/^(Enter|ShiftRight|KeyM)$/.test(e.code);const player=p2GameplayKey||/^(Arrow|Numpad|Comma|Period|Slash)/.test(e.code)?1:0;noteInputDevice('keyboard',player);unlockMusic()}
   if(scene==='pause'&&e.code==='KeyH'&&!e.repeat){e.preventDefault();scene='cheats';menuCursor=0;return}
   if(!K[e.code])K[e.code]=2;
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
@@ -392,7 +392,7 @@ function drawMenuButton(id,label,x,y,w,h,selected=false,small=false,disabled=fal
     X.globalAlpha=.24+.12*pulse;X.strokeStyle='#fff';X.lineWidth=1;X.beginPath();X.moveTo(x+radius,y+2);X.lineTo(x+w-radius,y+2);X.stroke();
     X.globalAlpha=.9;X.fillStyle='#8ce8ff';X.fillRect(x+5,y+radius,3,h-radius*2);X.globalAlpha=1;
   }
-  X.fillStyle=disabled?'rgba(217,229,245,.42)':selected?'#fff3d3':'#d9e5f5';X.font=(small?'600 16px':'600 19px')+' system-ui,Segoe UI,sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(label,x+w/2,y+h/2);
+  X.fillStyle=disabled?'rgba(217,229,245,.42)':selected?'#fff3d3':'#d9e5f5';const baseFont=small?16:19,availableTextWidth=Math.max(1,w-(selected?42:24)-(id.includes('back')?26:0));X.font=`600 ${baseFont}px system-ui,Segoe UI,sans-serif`;const measuredTextWidth=X.measureText(label).width,fittedFont=measuredTextWidth>availableTextWidth?Math.max(10,baseFont*availableTextWidth/measuredTextWidth):baseFont;X.font=`600 ${fittedFont}px system-ui,Segoe UI,sans-serif`;X.textAlign='center';X.textBaseline='middle';X.fillText(label,x+w/2,y+h/2);
   if(selected&&!disabled){X.fillStyle='#ffb15c';X.beginPath();X.arc(x+18,y+h/2,3.5,0,Math.PI*2);X.fill()}
   if(!disabled&&inputDevices[0]==='touch'&&id.includes('back'))drawMobilePromptIcon('back',x+w-17,y+h/2,22,.9);
   X.restore();
@@ -494,7 +494,7 @@ function inp(p,k,held){
          (p.i===0&&k==='f'&&held&&K.Space>0) ||
          (p.i===1&&k==='f'&&held&&(K.Numpad0>0||K.KeyM>0)) ||
          (p.i===1&&k==='m'&&!held&&(K.NumpadDecimal===2||K.Period===2)) ||
-         (p.i===1&&k==='x'&&!held&&(K.Enter>0||K.ShiftRight>0));
+         (p.i===1&&k==='x'&&!held&&(K.Enter===2||K.ShiftRight===2));
 }
 
 function boom(x,y,col,n){if(settings.quality==='low')n=Math.ceil(n*.5);for(let i=0;i<n;i++){const a=Math.random()*6.283,s=60+Math.random()*260;pt.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.5,col,r:2+Math.random()*3})}}
@@ -1443,7 +1443,9 @@ function drawPlayerHudCard(p,i,focusLayout=false){
     X.fillStyle=color;X.fillRect(x+5,y+7,2,h-14);
     T(player,x+10,y+13,10,color,'left','700 10px system-ui,sans-serif');
     X.font='12px Georgia,serif';X.textAlign='left';X.fillStyle=p.alive?'#ff5a6a':'#8a8492';X.fillText(health,x+31,y+14);
-    T(assignedPad?.connected?'PAD':lastInputDevice==='touch'?'TOQUE':'TECLADO',x+114,y+13,7,'#a9b6d2','left','700 7px system-ui,sans-serif');
+    const playerDevice=inputDevices[assignedPad?.connected?assignedPad.index:i];
+    const inputBadge=playerDevice==='gamepad'?'PAD':playerDevice==='touch'?'TOQUE':'TECLADO';
+    T(inputBadge,x+114,y+13,7,'#a9b6d2','left','700 7px system-ui,sans-serif');
     T(score,x+8,y+27,8,'#ffd34d','left','700 8px system-ui,sans-serif');
     T(p.mode?'ROMAN':'HUBBLE',x+8,y+42,8,'#efe2c2','left','700 8px system-ui,sans-serif');
     T('SUP',x+47,y+42,7,'#cbd7ed','left','700 7px system-ui,sans-serif');
