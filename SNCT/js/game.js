@@ -493,7 +493,7 @@ function inp(p,k,held){
          (nP===1&&k==='f'&&held&&K.Space>0) ||
          (p.i===0&&k==='f'&&held&&K.Space>0) ||
          (p.i===1&&k==='f'&&held&&(K.Numpad0>0||K.KeyM>0)) ||
-         (p.i===1&&k==='m'&&!held&&(K.NumpadDecimal>0||K.Period>0)) ||
+         (p.i===1&&k==='m'&&!held&&(K.NumpadDecimal===2||K.Period===2)) ||
          (p.i===1&&k==='x'&&!held&&(K.Enter>0||K.ShiftRight>0));
 }
 

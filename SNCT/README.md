@@ -254,3 +254,6 @@ Para conferir no VS Code, abra a pasta `Roman-SNCT` e execute **Open index.html*
 ### 25. Ajuste de espaço do painel Foco Final
 
 O painel agora começa próximo ao topo esquerdo, usando a área que antes ficava vazia. Sua largura foi reduzida e as barras de foco/captura foram centralizadas, removendo a grande faixa sem conteúdo à direita. As barras se estendem mais para cima e mantêm a leitura da porcentagem, das instruções e do tempo na parte inferior. A posição interna do foco, a gravidade, a velocidade, o progresso e as condições de sucesso continuam inalterados; somente a representação visual foi ajustada ao painel.
+### 26. Troca de telescópio do P2 por acionamento
+
+A troca de telescópio do P2 agora aceita somente a borda de pressionamento (`just pressed`) para as entradas auxiliares Ponto e Numpad decimal, assim como já ocorre com o comando principal do teclado e com o botão de controle. Manter qualquer uma dessas entradas pressionada não repete a troca; é necessário soltar e pressionar de novo. A correção vale para Cooperativo e Versus e não altera a entrada do P1.
