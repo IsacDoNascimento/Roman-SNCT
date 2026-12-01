@@ -289,3 +289,14 @@ O Foco Final agora associa o toque ao identificador do dedo que iniciou a subida
 O acesso secreto aos cheats em celular é feito com cinco toques distintos sobre o título “PAUSADO” em até 4,2 segundos, enquanto o jogo está pausado. O comando só aparece nesta documentação; não há dica, texto ou indicador novo na interface. A tecla H do computador permanece como estava.
 
 Para conferir, publique a raiz do projeto no Netlify como antes e abra o site num navegador móvel: toque em “Jogar” para escolher jogo ou quiz; no ROMAN, experimente “Tela cheia”; em Configurações → Geral, altere a opacidade e recarregue para confirmar que o valor foi salvo; pause para conferir o comando secreto; no Foco Final, segure e solte o toque de subir, cancele-o e gire a tela para confirmar que a faixa sempre volta a descer ao soltar.
+
+
+### 32. Ambiente espacial acessível 4.94
+
+O site e o quiz receberam campos discretos de estrelas, nebulosas em deslocamento lento, asteroides em órbitas de passagem e estrelas cadentes ocasionais. Os diagramas orbitais do planeta do quiz e do legado também ganharam movimento suave. Cada seção só anima enquanto está visível; os efeitos pausam quando o site ou o quiz ficam inativos. Em telas menores, há menos elementos decorativos.
+
+Nos menus do ROMAN, asteroides translúcidos passam ao fundo em escalas e ritmos diferentes, com uma estrela cadente rara. Durante a partida, nenhum asteroide decorativo é desenhado: a nave, os projéteis, os asteroides da mecânica, os chefes, o feixe e a HUD continuam distinguíveis. As estrelas de fundo recebem apenas uma variação suave de brilho. O loop e o áudio pausam quando o jogo sai de vista ou quando a aba do navegador fica oculta.
+
+A preferência `prefers-reduced-motion` mantém os campos espaciais estáticos, remove as estrelas cadentes e interrompe os movimentos decorativos. Os efeitos usam CSS e o loop já existente do jogo; não há bibliotecas novas.
+
+Esta atualização visual está na página integrada `index.html` da raiz. O `README.md` registra a versão 4.94. Para conferir, abra essa página por um servidor estático local, role pelo site e observe as seções; use “Jogar” para abrir o quiz e o ROMAN, confira os menus e inicie uma partida. Ative “Reduzir movimento” nas preferências de acessibilidade do sistema para conferir a apresentação estática. No jogo, alterne para outra aba e volte para observar a pausa e retomada do loop.
