@@ -300,3 +300,9 @@ Nos menus do ROMAN, asteroides translúcidos passam ao fundo em escalas e ritmos
 A preferência `prefers-reduced-motion` mantém os campos espaciais estáticos, remove as estrelas cadentes e interrompe os movimentos decorativos. Os efeitos usam CSS e o loop já existente do jogo; não há bibliotecas novas.
 
 Esta atualização visual está na página integrada `index.html` da raiz. O `README.md` registra a versão 4.94. Para conferir, abra essa página por um servidor estático local, role pelo site e observe as seções; use “Jogar” para abrir o quiz e o ROMAN, confira os menus e inicie uma partida. Ative “Reduzir movimento” nas preferências de acessibilidade do sistema para conferir a apresentação estática. No jogo, alterne para outra aba e volte para observar a pausa e retomada do loop.
+
+Correção complementar para mobile: ao iniciar e concluir o Foco Final, os comandos mantidos da batalha são liberados para que o disparo contínuo não fique preso nem interfira na faixa de foco. O botão de pausa aceita um toque separado mesmo enquanto outro dedo controla a faixa. Nos menus do jogo, o campo de estrelas também se desloca devagar, com velocidades diferentes por profundidade; com movimento reduzido, permanece estático.
+
+A abertura do site agora retorna diretamente ao capítulo `#inicio` e usa espaçamento menor no hero, deixando o título e o retrato de Nancy visíveis já na primeira tela. Na página integrada, se a imagem não for encontrada no caminho da pasta `SpaceTheory`, o navegador tenta também o arquivo `Nancy.jpg` na raiz.
+
+O QR Code fornecido foi incluído como acesso rápido no hero da página principal. O arquivo `SpaceTheory/qrcode-space-theory.png` deve permanecer junto ao restante da pasta `SpaceTheory` na publicação.

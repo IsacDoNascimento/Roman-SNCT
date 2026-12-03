@@ -87,10 +87,11 @@ a {
 }
 
 .hero {
-    min-height: 780px;
+    min-height: 100vh;
+    min-height: 100svh;
     position: relative;
     overflow: hidden;
-    padding: 155px 0 65px;
+    padding: calc(var(--nav-height) + 22px) 0 40px;
     background: radial-gradient(ellipse at 78% 45%, #211d4b 0, transparent 40%), linear-gradient(110deg, #0b0919 10%, #100e25 100%)
 }
 
@@ -137,7 +138,7 @@ a {
     display: flex;
     align-items: center;
     gap: 11px;
-    margin-bottom: 75px;
+    margin-bottom: 32px;
     color: #d4cff1
 }
 
@@ -265,8 +266,60 @@ a {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-top: 75px;
+    margin-top: 35px;
     font-size: 8px
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    margin-top: 24px
+}
+
+.hero-actions-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px
+}
+
+.hero-qr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 250px;
+    margin: 0;
+    padding: 8px 12px 8px 8px;
+    border: 1px solid rgba(170, 145, 255, .48);
+    background: rgba(17, 16, 39, .78)
+}
+
+.hero-qr img {
+    display: block;
+    flex: 0 0 104px;
+    width: 104px;
+    height: 106px;
+    padding: 3px;
+    background: #fff;
+    object-fit: contain;
+    image-rendering: pixelated
+}
+
+.hero-qr figcaption {
+    display: grid;
+    gap: 5px;
+    max-width: 112px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4
+}
+
+.hero-qr strong {
+    color: var(--blue);
+    font: 500 9px/1.35 var(--mono);
+    letter-spacing: .09em
 }
 
 .hero-bottom span:last-child {
@@ -695,12 +748,12 @@ a {
     }
 
     .hero {
-        padding-top: 135px;
+        padding-top: calc(var(--nav-height) + 18px);
         min-height: auto
     }
 
     .eyebrow {
-        margin-bottom: 55px
+        margin-bottom: 26px
     }
 
     .portrait-art {
@@ -708,7 +761,23 @@ a {
     }
 
     .hero-bottom {
-        margin-top: 45px
+        margin-top: 28px
+    }
+
+    .hero-actions {
+        gap: 12px
+    }
+
+    .hero-qr {
+        max-width: 238px;
+        gap: 9px;
+        padding: 7px 9px 7px 7px
+    }
+
+    .hero-qr img {
+        flex-basis: 96px;
+        width: 96px;
+        height: 98px
     }
 
     .content-section,
@@ -732,11 +801,11 @@ a {
     }
 
     .hero {
-        padding: 120px 0 35px
+        padding: calc(var(--nav-height) + 10px) 0 28px
     }
 
     .eyebrow {
-        margin-bottom: 48px;
+        margin-bottom: 18px;
         font-size: 8px
     }
 

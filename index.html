@@ -98,10 +98,11 @@ a {
 }
 
 .hero {
-    min-height: 780px;
+    min-height: 100vh;
+    min-height: 100svh;
     position: relative;
     overflow: hidden;
-    padding: 155px 0 65px;
+    padding: calc(var(--nav-height) + 22px) 0 40px;
     background: radial-gradient(ellipse at 78% 45%, #211d4b 0, transparent 40%), linear-gradient(110deg, #0b0919 10%, #100e25 100%)
 }
 
@@ -148,7 +149,7 @@ a {
     display: flex;
     align-items: center;
     gap: 11px;
-    margin-bottom: 75px;
+    margin-bottom: 32px;
     color: #d4cff1
 }
 
@@ -276,9 +277,16 @@ a {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-top: 75px;
+    margin-top: 35px;
     font-size: 8px
 }
+
+.hero-actions {display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:24px}
+.hero-actions-buttons {display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.hero-qr {display:flex;align-items:center;gap:12px;max-width:250px;margin:0;padding:8px 12px 8px 8px;border:1px solid rgba(170,145,255,.48);background:rgba(17,16,39,.78)}
+.hero-qr img {display:block;flex:0 0 104px;width:104px;height:106px;padding:3px;background:#fff;object-fit:contain;image-rendering:pixelated}
+.hero-qr figcaption {display:grid;gap:5px;max-width:112px;color:var(--muted);font-size:10px;line-height:1.4}
+.hero-qr strong {color:var(--blue);font:500 9px/1.35 var(--mono);letter-spacing:.09em}
 
 .hero-bottom span:last-child {
     margin-left: auto
@@ -706,12 +714,12 @@ a {
     }
 
     .hero {
-        padding-top: 135px;
+        padding-top: calc(var(--nav-height) + 18px);
         min-height: auto
     }
 
     .eyebrow {
-        margin-bottom: 55px
+        margin-bottom: 26px
     }
 
     .portrait-art {
@@ -719,8 +727,12 @@ a {
     }
 
     .hero-bottom {
-        margin-top: 45px
+        margin-top: 28px
     }
+
+    .hero-actions {gap:12px}
+    .hero-qr {max-width:238px;gap:9px;padding:7px 9px 7px 7px}
+    .hero-qr img {flex-basis:96px;width:96px;height:98px}
 
     .content-section,
     .challenge-section {
@@ -743,11 +755,11 @@ a {
     }
 
     .hero {
-        padding: 120px 0 35px
+        padding: calc(var(--nav-height) + 10px) 0 28px
     }
 
     .eyebrow {
-        margin-bottom: 48px;
+        margin-bottom: 18px;
         font-size: 8px
     }
 
@@ -1366,7 +1378,7 @@ body{margin:0}
 #play-choice-dialog button:hover,#play-choice-dialog button:focus-visible{outline:2px solid #8be8ff;outline-offset:2px;background:rgba(48,94,127,.95)}
 #play-choice-dialog [data-close-play-choice]{position:absolute;top:.6rem;right:.65rem;min-width:44px;min-height:44px;padding:.2rem;border-color:transparent;background:transparent;font-size:1.5rem}
 @media(max-width:520px){#play-choice-dialog .play-choice-panel{padding:2.5rem 1rem 1.25rem}#play-choice-dialog .play-choice-actions{grid-template-columns:1fr}}
-#game-view .roman-fullscreen{position:absolute;z-index:30;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 184px);width:48px;min-width:48px;height:48px;display:none;align-items:center;justify-content:center;border:1px solid rgba(111,201,237,.78);border-radius:999px;background:rgba(8,9,28,.9);color:#f6f4ff;font:700 1.35rem/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 0 12px rgba(81,203,240,.2);backdrop-filter:blur(5px)}
+#game-view .roman-fullscreen{position:absolute;z-index:30;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 184px);width:48px;min-width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(111,201,237,.78);border-radius:999px;background:rgba(8,9,28,.9);color:#f6f4ff;font:700 1.35rem/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 0 12px rgba(81,203,240,.2);backdrop-filter:blur(5px)}
 #game-view .roman-fullscreen:hover,#game-view .roman-fullscreen:focus-visible{outline:2px solid #6fc9ed;outline-offset:2px;background:rgba(31,53,83,.96)}
 @media(pointer:coarse),(any-pointer:coarse),(max-width:768px){#game-view .roman-fullscreen{display:inline-flex}}
 @media(max-width:520px){#game-view .roman-fullscreen{right:calc(env(safe-area-inset-right,0px) + 166px);top:calc(env(safe-area-inset-top,0px) + 6px);width:48px;height:48px}}
@@ -1502,12 +1514,15 @@ body{margin:0}
                 chefe de Astronomia da NASA, ajudou a abrir caminho para
                 observatórios como o Hubble.
               </p>
-              <div class="d-flex flex-wrap gap-3 mt-4">
-                <a class="btn btn-lilac" href="#quem-foi"
-                  >Explore a jornada <span aria-hidden="true">↘</span></a
-                ><a class="text-link" href="#conquistas"
-                  >Ver a linha do tempo <span aria-hidden="true">→</span></a
-                >
+              <div class="hero-actions">
+                <div class="hero-actions-buttons">
+                  <a class="btn btn-lilac" href="#quem-foi">Explore a jornada <span aria-hidden="true">↘</span></a>
+                  <a class="text-link" href="#conquistas">Ver a linha do tempo <span aria-hidden="true">→</span></a>
+                </div>
+                <figure class="hero-qr">
+                  <img src="SpaceTheory/qrcode-space-theory.png" alt="QR Code de acesso ao projeto Space Theory" width="104" height="106" />
+                  <figcaption><strong>ACESSO RÁPIDO</strong><span>Escaneie para abrir</span></figcaption>
+                </figure>
               </div>
             </div>
             <div class="col-lg-5">
@@ -1515,6 +1530,7 @@ body{margin:0}
                 <img
                   class="portrait-photo"
                   src="SpaceTheory/Nancy.jpg"
+                  onerror="this.onerror=null;this.src='Nancy.jpg'"
                   alt="Retrato em preto e branco da astrônoma Nancy Grace Roman"
                   fetchpriority="high"
                 />
@@ -2433,11 +2449,11 @@ function updateTouches(e){
     if(scene==='play'&&focusMinigame?.active){
       const rect=C.getBoundingClientRect(),layout=touchControlLayout();
       if(evt==='touchstart'){
-        const touch=e.changedTouches?.[0];
-        if(touch&&focusTouchId===null&&focusPauseTouchId===null){
+        for(const touch of Array.from(e.changedTouches||[])){
+          if(touch.identifier===focusTouchId||touch.identifier===focusPauseTouchId)continue;
           const x=(touch.clientX-rect.left)*W/rect.width,y=(touch.clientY-rect.top)*H/rect.height;
-          if(Math.hypot(x-layout.pause.x,y-layout.pause.y)<=layout.pause.r+12*layout.scale){focusPauseTouchId=touch.identifier;K.Escape=2}
-          else{focusTouchId=touch.identifier;K.Space=2}
+          if(focusPauseTouchId===null&&Math.hypot(x-layout.pause.x,y-layout.pause.y)<=layout.pause.r+12*layout.scale){focusPauseTouchId=touch.identifier;K.Escape=2}
+          else if(focusTouchId===null){focusTouchId=touch.identifier;K.Space=2}
         }
       }else if(evt==='touchmove'){
         const activeTouches=Array.from(e.touches||[]);
@@ -2527,6 +2543,7 @@ function restartStage(){
 
 function beginFocusMinigame(){
   if(focusMinigame||rewardNotice)return;
+  releaseHeldInputs();
   bul=[];pk=[];asteroids=[];pwItems=[];sh=[];
   focusMinigame={time:0,limit:18,progress:0,focusY:H*.52,velocity:0,targetY:H*.52,zoneHeight:76,active:true};
   captureAssisted=false;scene='play';
@@ -2534,6 +2551,7 @@ function beginFocusMinigame(){
 
 function finishFocus(assisted=false){
   if(!focusMinigame||rewardNotice)return;
+  releaseHeldInputs();
   captureAssisted=assisted;focusMinigame.progress=100;focusMinigame.active=false;
   finalBossTimeStr=fmtTime(clock);flashW=.18;
   // Dois cliques curtos dão a sensação de disparo de uma câmera.
@@ -2784,6 +2802,9 @@ function step(dt){
   shake=Math.max(0,shake-60*dt);if(tipT>0)tipT-=dt;
   flashR=Math.max(0,flashR-dt);flashW=Math.max(0,flashW-dt);
 
+  const menuStarDrift=['splash','mainmenu','modes','diff','codex','quit'].includes(scene)||(scene==='settings'&&previousScene==='mainmenu');
+  if(menuStarDrift&&!reduceMotionGame)stars.forEach(s=>{s.x-=(.6+s.z*.5)*dt;if(s.x<0){s.x=W;s.y=Math.random()*H}});
+
   const upPressed=K.ArrowUp===2||K.KeyW===2,downPressed=K.ArrowDown===2||K.KeyS===2;
   if(scene==='splash'){
     if(Object.values(K).some(value=>value===2)){scene='mainmenu';menuCursor=0}
@@ -3015,7 +3036,11 @@ function drawSun(){
 function bg(){
   X.drawImage(getBackgroundCache(),0,0);
   drawSun();
-  stars.forEach((s,i)=>{if(settings.quality==='low'&&i%2)return;const twinkle=reduceMotionGame?0:(Math.sin(t*.42+i*1.73)+1)*.035;X.fillStyle='rgba(255,244,214,'+(.3+s.z*.25+twinkle)+')';X.fillRect(s.x,s.y,s.z,s.z)});
+  stars.forEach((s,i)=>{
+    if(settings.quality==='low'&&i%2)return;
+    const twinkle=reduceMotionGame?0:(Math.sin(t*.42+i*1.73)+1)*.035;
+    X.fillStyle='rgba(255,244,214,'+(.3+s.z*.25+twinkle)+')';X.fillRect(s.x,s.y,s.z,s.z);
+  });
 }
 
 function ship(p){
@@ -3940,7 +3965,7 @@ window.RomanGame={setActive:setGameActive,releaseInputs:releaseHeldInputs};
       showView(name,{push:false,returnHash,returnScrollY});
     });
     if(document.documentElement.classList.contains('no-bootstrap'))document.querySelector('.navbar-toggler')?.setAttribute('aria-label','Abrir menu de navegação');
-    showView('site',{push:false,returnHash:''});
+    showView('site',{push:false,returnHash:'#inicio'});
   })();
   </script>
   <script>
